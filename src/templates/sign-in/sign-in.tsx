@@ -4,7 +4,11 @@
  *
  * Use it as the whole page. It expects no other global styles: a new Vite
  * project imports the styles of its demo page (index.css) in main.tsx, so
- * remove that import.
+ * remove that import. If it stays, the page still works, but in light and in
+ * dark mode: the title is in another font with space below it, most text is
+ * centred, letter spacing changes slightly and a thin line runs down each side.
+ * In a window wider than 1024px all text is also larger. Wider than 1126px,
+ * strips show outside the lines, white in light mode and near black in dark.
  *
  * MIT License
  *
@@ -131,7 +135,10 @@ function SignInCard({initialState = 'normal', onStateChange}: SignInProps) {
       <Card padding={8} width="100%" maxWidth={400}>
         <VStack gap={4} hAlign="stretch">
           <VStack gap={1} hAlign="center">
-            <Heading level={2} accessibilityLevel={1}>
+            <Heading
+              level={2}
+              accessibilityLevel={1}
+              style={{color: 'var(--color-text-primary)'}}>
               Sign in
             </Heading>
             <Text color="secondary">Use your Harbour Supplies account</Text>

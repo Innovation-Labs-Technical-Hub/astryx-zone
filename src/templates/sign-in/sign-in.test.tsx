@@ -34,6 +34,13 @@ describe('Sign in', () => {
     expect(email()).not.toHaveAttribute('readonly');
   });
 
+  it("keeps the title in the theme's text colour under a host page's heading styles", () => {
+    render(<SignIn />);
+    expect(screen.getByRole('heading', {name: 'Sign in'}).style.color).toBe(
+      'var(--color-text-primary)',
+    );
+  });
+
   it('shows the submitting state with fields that cannot be edited', () => {
     setup('submitting');
     expect(email()).toHaveValue(SAMPLE);
