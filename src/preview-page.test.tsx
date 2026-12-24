@@ -45,6 +45,22 @@ describe('preview page', () => {
 });
 
 describe('messages from elsewhere', () => {
+  it('ignores a message from another window of this site', async () => {
+    at('/preview/sign-in');
+    const other = document.body.appendChild(document.createElement('iframe'));
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          data: {type: 'astryx-zone:set-state', state: 'refused'},
+          origin: window.location.origin,
+          source: other.contentWindow,
+        }),
+      );
+    });
+    expect(screen.queryByText('Sign-in failed')).toBeNull();
+    other.remove();
+  });
+
   it('ignores a message from another site', async () => {
     at('/preview/sign-in');
     await act(async () => {

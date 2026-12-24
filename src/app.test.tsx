@@ -103,6 +103,19 @@ describe('template page', () => {
     expect(screen.getByRole('combobox', {name: 'State'})).toBeVisible();
   });
 
+  it('changes the state with the select on a narrow screen', async () => {
+    setNarrowScreen(true);
+    const user = at('/templates/sign-in');
+    const post = vi.spyOn(frame().contentWindow!, 'postMessage');
+    await user.click(screen.getByRole('combobox', {name: 'State'}));
+    await user.click(screen.getByRole('option', {name: 'Refused'}));
+    expect(address()).toBe('/templates/sign-in?state=refused');
+    expect(post).toHaveBeenCalledWith(
+      {type: 'astryx-zone:set-state', state: 'refused'},
+      window.location.origin,
+    );
+  });
+
   it('shows and copies the file that runs', async () => {
     const source = readFileSync('src/templates/sign-in/sign-in.tsx', 'utf8');
     const user = at('/templates/sign-in?state=refused');
