@@ -14,7 +14,7 @@ Nothing is released yet.
 
 ## Run the gallery
 
-You need Node.js 22.12 or later in the 22 line, or Node.js 24 or later.
+You need Node.js 22.22.2 or later in the 22 line, 24.15 or later in the 24 line, or 26 or later.
 
 ```bash
 npm ci
@@ -35,7 +35,12 @@ npm install @astryxdesign/core@0.7.34 @astryxdesign/theme-neutral@0.7.34 @stylex
 ```
 
 The file is meant to be the whole page. A new Vite project imports the styles of its demo page in
-`src/main.tsx` (`import './index.css'`); remove that line, or those styles change how the template looks.
+`src/main.tsx` (`import './index.css'`); remove that line.
+
+If the line stays, the template still works, but in light and in dark mode the title is in another
+font with space below it, most text is centred, letter spacing changes slightly and a thin line runs
+down each side. In a window wider than 1024 px all text is also larger. In a window wider than
+1126 px, strips show outside the lines: white in light mode, near black in dark mode.
 
 ## Check a change
 
