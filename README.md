@@ -6,6 +6,49 @@ The web (React) comes first.
 
 Nothing is released yet.
 
+## Templates
+
+| Template | States |
+| --- | --- |
+| Sign in | normal, submitting, and two error states: empty password and refused |
+
+## Run the gallery
+
+You need Node.js 22.12 or later in the 22 line, or Node.js 24 or later.
+
+```bash
+npm ci
+npm run dev
+```
+
+Open <http://localhost:5173>. The port is fixed: if it is taken, the command stops.
+All data is invented, and there is no server or real sign-in.
+In Sign in, the password `wrong` is refused and any other is accepted.
+
+## Use a template
+
+Copy its source from the template's Source tab and paste it as the page (`src/App.tsx`) of a React
+project that has these packages:
+
+```bash
+npm install @astryxdesign/core@0.7.34 @astryxdesign/theme-neutral@0.7.34 @stylexjs/stylex@^0.19.0 --save-exact
+```
+
+The file is meant to be the whole page. A new Vite project imports the styles of its demo page in
+`src/main.tsx` (`import './index.css'`); remove that line, or those styles change how the template looks.
+
+## Check a change
+
+```bash
+npm run typecheck
+npm test
+npx playwright install chromium
+npm run test:browser
+npm run build
+```
+
+`npm run test:browser` starts its own server, so stop `npm run dev` first.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The templates start from Astryx page templates and keep Meta's MIT notice in each file.
