@@ -10,7 +10,8 @@ const PICTURES = [
 for (const [label, state] of PICTURES) {
   test(`clicking the ${label} picture opens that state`, async ({page}) => {
     await page.goto('/');
-    await page.getByRole('listitem').filter({hasText: label}).click();
+    const row = page.getByRole('region', {name: 'Sign in'});
+    await row.getByRole('listitem').filter({hasText: label}).click();
     await expect(page).toHaveURL(`/templates/sign-in?state=${state}`);
     await expect(page.getByRole('radio', {name: label})).toBeChecked();
   });

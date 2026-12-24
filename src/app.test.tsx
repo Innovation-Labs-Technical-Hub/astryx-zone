@@ -39,9 +39,27 @@ describe('gallery', () => {
     ]);
   });
 
+  it('has a Record list row with a picture for each of its five states', () => {
+    at('/');
+    const row = screen.getByRole('region', {name: 'Record list'});
+    expect(within(row).getByText('For admin and back-office tools')).toBeVisible();
+    const links = within(row).getAllByRole('link');
+    expect(links.map(link => [link.getAttribute('aria-label') ?? link.textContent, link.getAttribute('href')])).toEqual([
+      ['Record list, Normal', '/templates/record-list?state=normal'],
+      ['Record list, Loading', '/templates/record-list?state=loading'],
+      ['Record list, Empty', '/templates/record-list?state=empty'],
+      ['Record list, No match', '/templates/record-list?state=no-match'],
+      ['Record list, Error', '/templates/record-list?state=error'],
+    ]);
+    expect([...row.querySelectorAll('iframe')].map(p => p.getAttribute('src'))).toEqual(
+      ['normal', 'loading', 'empty', 'no-match', 'error'].map(s => `/preview/record-list?state=${s}`),
+    );
+  });
+
   it('draws each picture from the running template, out of reach of keyboard and screen reader', () => {
     at('/');
-    const pictures = [...document.querySelectorAll('iframe')];
+    const row = screen.getByRole('region', {name: 'Sign in'});
+    const pictures = [...row.querySelectorAll('iframe')];
     expect(pictures.map(p => p.getAttribute('src'))).toEqual(
       ['normal', 'submitting', 'empty-password', 'refused'].map(s => `/preview/sign-in?state=${s}`),
     );
@@ -130,6 +148,46 @@ describe('template page', () => {
     at('/templates/sign-in?view=source');
     expect(screen.getByRole('tab', {name: 'Source'})).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('button', {name: /copy/i})).toBeVisible();
+  });
+});
+
+describe('Record list template page', () => {
+  it('offers its five states and names none as left out', async () => {
+    const user = at('/templates/record-list?state=no-match');
+    expect(screen.getByRole('heading', {level: 1, name: 'Record list'})).toBeVisible();
+    expect(screen.getAllByRole('radio').map(radio => radio.textContent)).toEqual([
+      'Normal',
+      'Loading',
+      'Empty',
+      'No match',
+      'Error',
+    ]);
+    expect(screen.getByRole('radio', {name: 'No match'})).toBeChecked();
+    expect(frame()).toHaveAttribute('src', '/preview/record-list?state=no-match');
+    expect(screen.queryByText(/state, because/)).toBeNull();
+    const post = vi.spyOn(frame().contentWindow!, 'postMessage');
+    await user.click(screen.getByRole('radio', {name: 'Error'}));
+    expect(address()).toBe('/templates/record-list?state=error');
+    expect(post).toHaveBeenCalledWith(
+      {type: 'astryx-zone:set-state', state: 'error'},
+      window.location.origin,
+    );
+  });
+
+  it('shows and copies the file that runs', async () => {
+    const source = readFileSync('src/templates/record-list/record-list.tsx', 'utf8');
+    const user = at('/templates/record-list?view=source');
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    await user.click(screen.getByRole('button', {name: /copy/i}));
+    expect(write).toHaveBeenCalledWith(source);
+  });
+
+  it('shows normal with a message for an unknown state', () => {
+    at('/templates/record-list?state=refused');
+    expect(
+      screen.getByText('Record list has no state called “refused”. Showing Normal.'),
+    ).toBeVisible();
+    expect(address()).toBe('/templates/record-list?state=normal');
   });
 });
 
