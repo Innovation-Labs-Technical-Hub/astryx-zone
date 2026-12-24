@@ -1,0 +1,127 @@
+/// <reference types="node" />
+import {act, render, screen, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {readFileSync} from 'node:fs';
+import {describe, expect, it, vi} from 'vitest';
+import {App} from './app';
+import {setNarrowScreen} from './test/setup';
+
+const at = (address: string) => {
+  window.history.replaceState(null, '', address);
+  render(<App />);
+  return userEvent.setup();
+};
+const address = () => window.location.pathname + window.location.search;
+const frame = () => screen.getByTitle<HTMLIFrameElement>(/live preview/i);
+const fromPreview = (data: unknown) =>
+  act(async () => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data,
+        origin: window.location.origin,
+        source: frame().contentWindow,
+      }),
+    );
+  });
+
+
+describe('template page', () => {
+  it('runs the chosen state and names the states left out', () => {
+    at('/templates/sign-in?state=refused');
+    expect(screen.getByRole('heading', {level: 1, name: 'Sign in'})).toBeVisible();
+    expect(
+      screen.getByText('No loading or empty state, because nothing is loaded when it opens.'),
+    ).toBeVisible();
+    expect(frame()).toHaveAttribute('src', '/preview/sign-in?state=refused');
+    expect(screen.getByRole('radio', {name: 'Refused'})).toBeChecked();
+    expect(screen.queryByText(/has no state called/)).toBeNull();
+  });
+
+  it('changes the address when a state is chosen', async () => {
+    const user = at('/templates/sign-in');
+    expect(address()).toBe('/templates/sign-in?state=normal');
+    const post = vi.spyOn(frame().contentWindow!, 'postMessage');
+    const length = window.history.length;
+    await user.click(screen.getByRole('radio', {name: 'Empty password'}));
+    expect(address()).toBe('/templates/sign-in?state=empty-password');
+    expect(window.history.length).toBe(length);
+    expect(post).toHaveBeenCalledWith(
+      {type: 'astryx-zone:set-state', state: 'empty-password'},
+      window.location.origin,
+    );
+  });
+
+  it('follows the state the running form reports', async () => {
+    at('/templates/sign-in');
+    await fromPreview({type: 'astryx-zone:state', state: 'refused'});
+    expect(address()).toBe('/templates/sign-in?state=refused');
+    expect(screen.getByRole('radio', {name: 'Refused'})).toBeChecked();
+  });
+
+  it('brings a preview that loads late to the chosen state', async () => {
+    const user = at('/templates/sign-in');
+    await user.click(screen.getByRole('radio', {name: 'Refused'}));
+    const post = vi.spyOn(frame().contentWindow!, 'postMessage');
+    await fromPreview({type: 'astryx-zone:ready', state: 'normal'});
+    expect(post).toHaveBeenCalledWith(
+      {type: 'astryx-zone:set-state', state: 'refused'},
+      window.location.origin,
+    );
+  });
+
+  it('uses a select for the state on a narrow screen', () => {
+    setNarrowScreen(true);
+    at('/templates/sign-in');
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.getByRole('combobox', {name: 'State'})).toBeVisible();
+  });
+
+  it('shows and copies the file that runs', async () => {
+    const source = readFileSync('src/templates/sign-in/sign-in.tsx', 'utf8');
+    const user = at('/templates/sign-in?state=refused');
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    await user.click(screen.getByRole('tab', {name: 'Source'}));
+    expect(address()).toBe('/templates/sign-in?state=refused&view=source');
+    await user.click(screen.getByRole('button', {name: /copy/i}));
+    expect(write).toHaveBeenCalledWith(source);
+  });
+
+  it('opens on the source tab when the address asks for it', () => {
+    at('/templates/sign-in?view=source');
+    expect(screen.getByRole('tab', {name: 'Source'})).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', {name: /copy/i})).toBeVisible();
+  });
+});
+
+describe('wrong addresses', () => {
+  const MESSAGE = 'Sign in has no state called “error”. Showing Normal.';
+
+  it('shows normal with a message for an unknown state', async () => {
+    const user = at('/templates/sign-in?state=error');
+    expect(screen.getByText(MESSAGE)).toBeVisible();
+    expect(address()).toBe('/templates/sign-in?state=normal');
+    expect(frame()).toHaveAttribute('src', '/preview/sign-in?state=normal');
+    await user.click(screen.getByRole('button', {name: 'Dismiss'}));
+    expect(screen.queryByText(MESSAGE)).toBeNull();
+    expect(screen.getByRole('tab', {name: 'Preview'})).toHaveFocus();
+  });
+
+  it('removes the message when a state is chosen', async () => {
+    const user = at('/templates/sign-in?state=error');
+    await user.click(screen.getByRole('radio', {name: 'Refused'}));
+    expect(screen.queryByText(MESSAGE)).toBeNull();
+  });
+
+  it('cuts a long unknown name at 40 characters', () => {
+    at(`/templates/sign-in?state=${'a'.repeat(50)}`);
+    expect(screen.getByText(`Sign in has no state called “${'a'.repeat(40)}…”. Showing Normal.`)).toBeVisible();
+  });
+
+  it('says an unknown template does not exist and leads back to the gallery', () => {
+    at('/templates/sing-in');
+    expect(screen.getByRole('heading', {level: 1, name: 'No template at this address'})).toBeVisible();
+    expect(screen.getByText('The link may be old or mistyped.')).toBeVisible();
+    expect(screen.getByRole('link', {name: 'See all templates'})).toHaveAttribute('href', '/');
+    expect(address()).toBe('/templates/sing-in');
+  });
+});
