@@ -9,6 +9,7 @@ import {TopNav, TopNavHeading} from '@astryxdesign/core/TopNav';
 import {neutralTheme} from '@astryxdesign/theme-neutral/built';
 import {useState} from 'react';
 import {parseAddress} from './address';
+import {GalleryPage} from './gallery-page';
 import {MissingPage} from './missing-page';
 import {PreviewPage} from './preview-page';
 import {TemplatePage} from './template-page';
@@ -38,6 +39,7 @@ export function App() {
           />
         }>
         <div className="page">
+          {address.page === 'gallery' && <GalleryPage />}
           {address.page === 'template' && (
             <TemplatePage
               template={findTemplate(address.template)!}
