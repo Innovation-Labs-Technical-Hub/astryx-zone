@@ -24,6 +24,33 @@ const fromPreview = (data: unknown) =>
     );
   });
 
+describe('gallery', () => {
+  it('has a row with name and purpose and one picture per state', () => {
+    at('/');
+    expect(screen.getByRole('heading', {level: 1, name: 'Templates'})).toBeVisible();
+    const row = screen.getByRole('region', {name: 'Sign in'});
+    expect(within(row).getByText('For any app with accounts')).toBeVisible();
+    const links = within(row).getAllByRole('link');
+    expect(links.map(link => [link.getAttribute('aria-label') ?? link.textContent, link.getAttribute('href')])).toEqual([
+      ['Sign in, Normal', '/templates/sign-in?state=normal'],
+      ['Sign in, Submitting', '/templates/sign-in?state=submitting'],
+      ['Sign in, Empty password', '/templates/sign-in?state=empty-password'],
+      ['Sign in, Refused', '/templates/sign-in?state=refused'],
+    ]);
+  });
+
+  it('draws each picture from the running template, out of reach of keyboard and screen reader', () => {
+    at('/');
+    const pictures = [...document.querySelectorAll('iframe')];
+    expect(pictures.map(p => p.getAttribute('src'))).toEqual(
+      ['normal', 'submitting', 'empty-password', 'refused'].map(s => `/preview/sign-in?state=${s}`),
+    );
+    for (const picture of pictures) {
+      expect(picture).toHaveAttribute('tabindex', '-1');
+      expect(picture.closest('[inert]')).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+});
 
 describe('template page', () => {
   it('runs the chosen state and names the states left out', () => {
