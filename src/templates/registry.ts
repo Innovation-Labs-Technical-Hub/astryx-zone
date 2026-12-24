@@ -1,4 +1,6 @@
 import type {ComponentType} from 'react';
+import RecordList from './record-list/record-list';
+import recordListSource from './record-list/record-list.tsx?raw';
 import SignIn from './sign-in/sign-in';
 import signInSource from './sign-in/sign-in.tsx?raw';
 
@@ -12,7 +14,7 @@ export interface Template {
   name: string;
   purpose: string;
   states: {id: string; label: string}[];
-  /** Says which states the template has no use for, and why. */
+  /** Says which states the template has no use for, and why. Empty when it has them all. */
   leftOut: string;
   Component: ComponentType<TemplateProps>;
   fileName: string;
@@ -36,6 +38,23 @@ export const templates: Template[] = [
     Component: SignIn as ComponentType<TemplateProps>,
     fileName: 'sign-in.tsx',
     source: signInSource,
+  },
+  {
+    id: 'record-list',
+    name: 'Record list',
+    purpose: 'For admin and back-office tools',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'no-match', label: 'No match'},
+      {id: 'error', label: 'Error'},
+    ],
+    leftOut: '',
+    // The page only ever passes ids listed in `states`.
+    Component: RecordList as ComponentType<TemplateProps>,
+    fileName: 'record-list.tsx',
+    source: recordListSource,
   },
 ];
 

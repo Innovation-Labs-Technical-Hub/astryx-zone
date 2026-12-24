@@ -1,0 +1,30 @@
+/// <reference types="node" />
+import {readFileSync} from 'node:fs';
+import {describe, expect, it} from 'vitest';
+
+const source = readFileSync('src/templates/record-list/record-list.tsx', 'utf8');
+
+describe('the Record list file people copy', () => {
+  it("carries Meta's full MIT notice", () => {
+    const text = source.replace(/\n\s*\*? ?/g, ' ');
+    expect(text).toContain('Copyright (c) 2026 Meta Platforms, Inc.');
+    expect(text).toContain('Permission is hereby granted, free of charge');
+    expect(text).toContain(
+      'The above copyright notice and this permission notice shall be included',
+    );
+    expect(text).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
+  });
+
+  it('imports only React and the pinned Astryx packages', () => {
+    const imported = [...source.matchAll(/^import (?:[^'"]*? from )?['"]([^'"]+)['"]/gms)].map(
+      match => match[1],
+    );
+    expect(imported.length).toBeGreaterThan(10);
+    for (const name of imported) {
+      expect(name).toMatch(/^(react$|@astryxdesign\/(core|theme-neutral)(\/|$))/);
+    }
+    expect(imported).toContain('@astryxdesign/core/reset.css');
+    expect(imported).toContain('@astryxdesign/core/astryx.css');
+    expect(imported).toContain('@astryxdesign/theme-neutral/theme.css');
+  });
+});

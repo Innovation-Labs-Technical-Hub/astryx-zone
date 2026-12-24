@@ -44,6 +44,19 @@ describe('preview page', () => {
   });
 });
 
+describe('Record list preview', () => {
+  it('opens in its error state without reporting it back, and takes another on request', async () => {
+    const post = at('/preview/record-list?state=error');
+    expect(screen.getByText('Orders could not be loaded').closest('[role="alert"]')).not.toBeNull();
+    expect(post).not.toHaveBeenCalledWith(
+      expect.objectContaining({type: 'astryx-zone:state'}),
+      expect.anything(),
+    );
+    await fromPage({type: 'astryx-zone:set-state', state: 'empty'});
+    expect(screen.getByRole('heading', {name: 'No orders yet'})).toBeVisible();
+  });
+});
+
 describe('messages from elsewhere', () => {
   it('ignores a message from another window of this site', async () => {
     at('/preview/sign-in');
