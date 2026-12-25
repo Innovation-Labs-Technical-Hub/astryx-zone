@@ -62,6 +62,10 @@ heading are much larger with other letter spacing, and a thin line runs down eac
 the Delete button moves below the title. In a window wider than 1024 px all text is also larger, and
 wider than 1126 px strips show outside the lines, as in Sign in.
 
+In Settings, if the line stays, the title is in another font, much larger and with other letter
+spacing, and a thin line runs down each side. In a window wider than 1024 px all text is also larger,
+and wider than 1126 px strips show outside the lines, as in Sign in.
+
 Record list opens on invented orders: only "Try again" calls `loadSampleOrders` (or the
 `loadOrders` prop). To show your own, put your call in `loadSampleOrders` and uncomment the line
 under `LOAD ON OPEN` in the file.

@@ -4,7 +4,11 @@
  *
  * Use it as the whole page. It expects no other global styles: a new Vite
  * project imports the styles of its demo page (index.css) in main.tsx, so
- * remove that import.
+ * remove that import. If it stays, the page still works, but in light and in
+ * dark mode: the title is in another font, much larger and with other letter
+ * spacing, and a thin line runs down each side. In a window wider than 1024px
+ * all text is also larger. Wider than 1126px, strips show outside the lines,
+ * white in light mode and near black in dark.
  *
  * Everything shown is invented, and the page opens on it: only "Try again"
  * after a failed load calls loadSampleSettings (or the loadSettings prop).
