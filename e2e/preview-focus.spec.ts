@@ -20,7 +20,7 @@ test.use({viewport: {width: 390, height: 500}});
 
 test('the gallery pictures take no focus and do not scroll the page', async ({page}) => {
   await page.goto('/');
-  await expectPageLeftAlone(page, 13);
+  await expectPageLeftAlone(page, 16);
 });
 
 for (const state of ['normal', 'loading', 'empty', 'no-match', 'error']) {
@@ -33,6 +33,13 @@ for (const state of ['normal', 'loading', 'empty', 'no-match', 'error']) {
 for (const state of ['normal', 'loading', 'empty', 'error']) {
   test(`the Record detail ${state} preview takes no focus and does not scroll`, async ({page}) => {
     await page.goto(`/templates/record-detail?state=${state}`);
+    await expectPageLeftAlone(page, 1);
+  });
+}
+
+for (const state of ['normal', 'loading', 'error']) {
+  test(`the Settings ${state} preview takes no focus and does not scroll`, async ({page}) => {
+    await page.goto(`/templates/settings?state=${state}`);
     await expectPageLeftAlone(page, 1);
   });
 }

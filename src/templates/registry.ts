@@ -3,6 +3,8 @@ import RecordDetail from './record-detail/record-detail';
 import recordDetailSource from './record-detail/record-detail.tsx?raw';
 import RecordList from './record-list/record-list';
 import recordListSource from './record-list/record-list.tsx?raw';
+import Settings from './settings/settings';
+import settingsSource from './settings/settings.tsx?raw';
 import SignIn from './sign-in/sign-in';
 import signInSource from './sign-in/sign-in.tsx?raw';
 
@@ -18,6 +20,8 @@ export interface Template {
   states: {id: string; label: string}[];
   /** Says which states the template has no use for, and why. Empty when it has them all. */
   leftOut: string;
+  /** How to reach what using the template alone would not show. */
+  tryIt?: string;
   Component: ComponentType<TemplateProps>;
   fileName: string;
   /** The text of the file that `Component` comes from. */
@@ -73,6 +77,23 @@ export const templates: Template[] = [
     Component: RecordDetail as ComponentType<TemplateProps>,
     fileName: 'record-detail.tsx',
     source: recordDetailSource,
+  },
+  {
+    id: 'settings',
+    name: 'Settings',
+    purpose: 'Edit account settings and save them',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'error', label: 'Error'},
+    ],
+    leftOut: 'No empty state, because an account always has settings.',
+    tryIt:
+      'To see a save fail, type “fail” in the Name field: while it is there, every save fails, the switches included.',
+    // The page only ever passes ids listed in `states`.
+    Component: Settings as ComponentType<TemplateProps>,
+    fileName: 'settings.tsx',
+    source: settingsSource,
   },
 ];
 
