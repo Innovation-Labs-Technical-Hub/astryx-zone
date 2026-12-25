@@ -35,7 +35,8 @@ In Settings, the Profile tab saves with "Save" and the switches on the Notificat
 once. To see a save fail, type `fail` in the Name field: while it is there, every save fails, the
 switches included. A failed change stays on screen, marked "Not saved", with "Try again".
 An empty name is refused, and so is an email address that is not one `@` with text on both sides
-and no spaces. Nothing is stored, so choosing a state again or reloading brings back the sample.
+and no spaces inside. Nothing is stored: reloading the page, or choosing another state and then
+Normal, brings back the sample.
 
 ## Use a template
 
