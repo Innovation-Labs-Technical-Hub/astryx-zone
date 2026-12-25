@@ -20,6 +20,11 @@ describe('the Record detail file people copy', () => {
     expect(source).toContain('async function reload()');
   });
 
+  it('tells someone who has only the file to set the order number', () => {
+    const header = source.slice(0, source.indexOf('MIT License')).replace(/\n\s*\*? ?/g, ' ');
+    expect(header).toContain('set ORDER_ID from the address of your page');
+  });
+
   it('imports only React and the pinned Astryx packages', () => {
     const imported = [...source.matchAll(/^import (?:[^'"]*? from )?['"]([^'"]+)['"]/gms)].map(
       match => match[1],
