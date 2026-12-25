@@ -96,7 +96,10 @@ export interface RecordListProps {
   initialState?: RecordListState;
   /** Called when using the page changes its state. */
   onStateChange?: (state: RecordListState) => void;
-  /** Called by "Try again". Reject when the orders cannot be loaded. */
+  /**
+   * Called by "Try again", not when the page opens (see LOAD ON OPEN below).
+   * Reject when the orders cannot be loaded.
+   */
   loadOrders?: () => Promise<Order[]>;
 }
 
@@ -143,8 +146,7 @@ const SAMPLE_ORDERS: Order[] = SAMPLE.map(([id, customer, placed, status, totalC
   totalCents,
 }));
 
-// Demo only: replace with your own call, and start from its result instead of
-// the sample orders.
+// Demo only: replace with your own call. Throw when the orders cannot be loaded.
 async function loadSampleOrders() {
   await new Promise(done => setTimeout(done, 1200));
   return SAMPLE_ORDERS;
@@ -378,6 +380,10 @@ function OrdersPage({
     };
   }, []);
 
+  // LOAD ON OPEN: the page opens on the sample orders. To open with the result
+  // of loadSampleOrders (your own call) instead, uncomment the next line.
+  // useEffect(() => void reload(), []);
+
   // Reports changes only, never the state the page opened in.
   const reportedState = useRef(state);
   useEffect(() => {
@@ -386,11 +392,8 @@ function OrdersPage({
     onStateChange?.(state);
   }, [state, onStateChange]);
 
-  async function retry() {
+  async function reload() {
     setLoad('loading');
-    // The button that was pressed is about to go.
-    headingRef.current?.focus();
-    announce('Loading orders');
     try {
       const loaded = await loadOrders();
       if (!isOnPage.current) return;
@@ -400,6 +403,13 @@ function OrdersPage({
     } catch {
       setLoad('error');
     }
+  }
+
+  function retry() {
+    // The button that was pressed is about to go.
+    headingRef.current?.focus();
+    announce('Loading orders');
+    void reload();
   }
 
   function changeFilters(next: ReadonlyArray<PowerSearchFilter>) {

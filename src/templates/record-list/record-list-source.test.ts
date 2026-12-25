@@ -15,6 +15,11 @@ describe('the Record list file people copy', () => {
     expect(text).toContain('THE SOFTWARE IS PROVIDED "AS IS"');
   });
 
+  it('has the line the header says to uncomment to load on opening', () => {
+    expect(source).toMatch(/LOAD ON OPEN:.*\r?\n.*\r?\n  \/\/ useEffect\(\(\) => void reload\(\), \[\]\);/);
+    expect(source).toContain('async function reload()');
+  });
+
   it('imports only React and the pinned Astryx packages', () => {
     const imported = [...source.matchAll(/^import (?:[^'"]*? from )?['"]([^'"]+)['"]/gms)].map(
       match => match[1],
