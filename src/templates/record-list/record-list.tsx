@@ -42,7 +42,7 @@
 
 'use client';
 
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/fonts.css';
@@ -392,12 +392,13 @@ function OrdersPage({
           <SideNavItem label="Stock" href="#" />
         </SideNav>
       }>
-      <VStack gap={4} hAlign="stretch">
-        <Heading
-          level={1}
-          ref={headingRef}
-          tabIndex={-1}
-          style={{color: 'var(--color-text-primary)'}}>
+      {/* A new Vite project's index.css colours h1 and h2 from --text-h, which
+          in dark mode is nearly white. */}
+      <VStack
+        gap={4}
+        hAlign="stretch"
+        style={{'--text-h': 'var(--color-text-primary)'} as CSSProperties}>
+        <Heading level={1} ref={headingRef} tabIndex={-1}>
           Orders
         </Heading>
 

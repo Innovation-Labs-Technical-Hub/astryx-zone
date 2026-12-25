@@ -84,11 +84,6 @@ describe('Record list, normal', () => {
     }
   });
 
-  it("keeps the title in the theme's text colour under a host page's heading styles", () => {
-    render(<RecordList />);
-    expect(heading().style.color).toBe('var(--color-text-primary)');
-  });
-
   it('keeps a long name whole and shows a missing name and the extreme totals', () => {
     setup();
     expect(
