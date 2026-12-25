@@ -12,6 +12,7 @@ Nothing is released yet.
 | --- | --- |
 | Sign in | normal, submitting, and two error states: empty password and refused |
 | Record list | normal, loading, empty, no match and error |
+| Record detail | normal, loading, empty and error |
 
 ## Run the gallery
 
@@ -27,6 +28,8 @@ All data is invented, and there is no server or real sign-in.
 In Sign in, the password `wrong` is refused and any other is accepted.
 In Record list, "Try again" always succeeds, and the search filters after Enter or a chosen
 suggestion.
+In Record detail, "Try again" and the deletion always succeed; choose Normal again to bring back a
+deleted order.
 
 ## Use a template
 
@@ -48,9 +51,19 @@ down each side. In a window wider than 1024 px all text is also larger. In a win
 Record list differs in the same ways if the line stays, and the headings of its empty and no-match
 messages change like its title.
 
+In Record detail, if the line stays, the headings are in another font, the title and the "not found"
+heading are much larger with other letter spacing, and a thin line runs down each side. On a phone
+the Delete button moves below the title. In a window wider than 1024 px all text is also larger, and
+wider than 1126 px strips show outside the lines, as in Sign in.
+
 Record list opens on invented orders: only "Try again" calls `loadSampleOrders` (or the
 `loadOrders` prop). To show your own, put your call in `loadSampleOrders` and uncomment the line
 under `LOAD ON OPEN` in the file.
+
+Record detail opens on an invented order in the same way: only "Try again" calls `loadSampleOrder`
+(or the `loadOrder` prop), and the confirmation calls `deleteSampleOrder` (or `deleteOrder`). To
+show your own, put your calls in the two functions, set `ORDER_ID` from your address and uncomment
+the line under `LOAD ON OPEN`.
 
 ## Check a change
 
