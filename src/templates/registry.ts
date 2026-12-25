@@ -1,4 +1,6 @@
 import type {ComponentType} from 'react';
+import RecordDetail from './record-detail/record-detail';
+import recordDetailSource from './record-detail/record-detail.tsx?raw';
 import RecordList from './record-list/record-list';
 import recordListSource from './record-list/record-list.tsx?raw';
 import SignIn from './sign-in/sign-in';
@@ -55,6 +57,22 @@ export const templates: Template[] = [
     Component: RecordList as ComponentType<TemplateProps>,
     fileName: 'record-list.tsx',
     source: recordListSource,
+  },
+  {
+    id: 'record-detail',
+    name: 'Record detail',
+    purpose: 'One order in full, with an action that asks first',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'error', label: 'Error'},
+    ],
+    leftOut: '',
+    // The page only ever passes ids listed in `states`.
+    Component: RecordDetail as ComponentType<TemplateProps>,
+    fileName: 'record-detail.tsx',
+    source: recordDetailSource,
   },
 ];
 
