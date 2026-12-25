@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {changeTemplate, expectNothingCut} from './record-detail-helpers';
 
 // The rules of a new Vite project's demo stylesheet that reach a template, with
 // its dark mode colours. A template is meant to stay readable if they stay.
@@ -68,3 +69,56 @@ for (const styles of ['without', 'under']) {
     });
   }
 }
+
+for (const [state, name] of [
+  ['normal', 'Order HS-1062'],
+  ['normal', 'Delivery'],
+  ['empty', 'Order not found'],
+]) {
+  test(`"${name}" keeps the theme's text colour under the demo stylesheet`, async ({page}) => {
+    await page.goto(`/preview/record-detail?state=${state}`);
+    const themeColor = await colorOf(page, name);
+    await page.addStyleTag({content: HOST_STYLES});
+    expect(await colorOf(page, name)).toBe(themeColor);
+  });
+}
+
+for (const width of [1280, 1025, 1024, 640, 639, 390, 320]) {
+  test(`at ${width}px Record detail cuts nothing off under the demo stylesheet`, async ({page}) => {
+    await page.setViewportSize({width, height: 760});
+    await changeTemplate(page, 'long', 'delete-fails');
+    for (const state of ['normal', 'loading', 'empty', 'error']) {
+      await page.goto(`/preview/record-detail?state=${state}`);
+      await page.addStyleTag({content: HOST_STYLES});
+      await expect(page.getByRole('heading').first()).toBeVisible();
+      await expectNothingCut(page);
+    }
+    await page.goto('/preview/record-detail');
+    await page.addStyleTag({content: HOST_STYLES});
+    await page.getByRole('button', {name: 'Delete', exact: true}).click();
+    await page.waitForTimeout(500);
+    await expectNothingCut(page);
+    await page.getByRole('alertdialog').getByRole('button', {name: 'Delete order'}).click();
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expectNothingCut(page);
+  });
+}
+
+test('Record detail keeps its alignment and letter spacing under the demo stylesheet', async ({
+  page,
+}) => {
+  await page.goto('/preview/record-detail');
+  const value = page.getByText('Osei & Daughters');
+  const badge = page.getByText('Waiting');
+  const look = async () => ({
+    value: await value.evaluate(e => [getComputedStyle(e).textAlign, getComputedStyle(e).letterSpacing]),
+    // The badge stays beside the title.
+    gap: await badge.evaluate(e => {
+      const title = document.querySelector('h1')!.getBoundingClientRect();
+      return Math.round(e.getBoundingClientRect().left - title.right) < 24;
+    }),
+  });
+  const without = await look();
+  await page.addStyleTag({content: HOST_STYLES});
+  expect(await look()).toEqual(without);
+});
