@@ -149,6 +149,16 @@ describe('Record detail, other states', () => {
   });
 });
 
+describe('Record detail, main landmark', () => {
+  for (const initialState of ['normal', 'loading', 'empty', 'error'] as const) {
+    it(`is the one place for the content in ${initialState}`, () => {
+      setup({initialState});
+      expect(screen.getAllByRole('main')).toHaveLength(1);
+      expect(screen.getByRole('main').textContent).not.toBe('');
+    });
+  }
+});
+
 describe('Record detail, "Try again"', () => {
   it('loads the sample order, moving focus to the title and announcing both steps', async () => {
     const stop = watchForNotFound();
