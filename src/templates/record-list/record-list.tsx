@@ -217,12 +217,20 @@ function OrderStatus({status}: {status: Status}) {
   );
 }
 
-const COLUMNS: TableColumn<Order>[] = [
+const ONE_LINE = {whiteSpace: 'nowrap'} as const;
+
+// The order number and the total take more room above 1024px, where a new Vite
+// project's index.css, if it is kept, makes all text larger.
+const columnsWith = (idWidth: number, totalWidth: number): TableColumn<Order>[] => [
   {
     key: 'id',
     header: 'Order',
-    width: pixel(104),
-    renderCell: order => <Link href="#">{order.id}</Link>,
+    width: pixel(idWidth),
+    renderCell: order => (
+      <Link href="#" style={ONE_LINE}>
+        {order.id}
+      </Link>
+    ),
   },
   {
     key: 'customer',
@@ -240,9 +248,13 @@ const COLUMNS: TableColumn<Order>[] = [
   {
     key: 'totalCents',
     header: 'Total',
-    width: pixel(136),
+    width: pixel(totalWidth),
     align: 'end',
-    renderCell: order => <Text hasTabularNumbers>{formatTotal(order)}</Text>,
+    renderCell: order => (
+      <Text hasTabularNumbers style={ONE_LINE}>
+        {formatTotal(order)}
+      </Text>
+    ),
   },
 ];
 
@@ -250,15 +262,24 @@ type Placeholder = {id: string};
 const PLACEHOLDERS: Placeholder[] = Array.from({length: PAGE_SIZE}, (_, index) => ({
   id: String(index),
 }));
-const LOADING_COLUMNS: TableColumn<Placeholder>[] = COLUMNS.map(({key, header, width, align}) => ({
-  key,
-  header,
-  width,
-  align,
-  renderCell: row => <Skeleton height={14} width="70%" index={Number(row.id)} />,
-}));
+function tableColumns(idWidth: number, totalWidth: number) {
+  const rows = columnsWith(idWidth, totalWidth);
+  const loading: TableColumn<Placeholder>[] = rows.map(({key, header, width, align}) => ({
+    key,
+    header,
+    width,
+    align,
+    renderCell: row => <Skeleton height={14} width="70%" index={Number(row.id)} />,
+  }));
+  return {rows, loading};
+}
 
-function LoadingRows({isPhone}: {isPhone: boolean}) {
+const COLUMNS = tableColumns(104, 136);
+const WIDE_COLUMNS = tableColumns(108, 152);
+
+type Columns = typeof COLUMNS;
+
+function LoadingRows({columns, isPhone}: {columns: Columns; isPhone: boolean}) {
   return (
     <div aria-busy="true">
       {isPhone ? (
@@ -272,15 +293,23 @@ function LoadingRows({isPhone}: {isPhone: boolean}) {
           ))}
         </List>
       ) : (
-        <Table data={PLACEHOLDERS} columns={LOADING_COLUMNS} idKey="id" />
+        <Table data={PLACEHOLDERS} columns={columns.loading} idKey="id" />
       )}
     </div>
   );
 }
 
 // Five columns do not fit a phone, so it shows the same orders as a list.
-function OrderRows({orders, isPhone}: {orders: Order[]; isPhone: boolean}) {
-  if (!isPhone) return <Table data={orders} columns={COLUMNS} idKey="id" />;
+function OrderRows({
+  orders,
+  columns,
+  isPhone,
+}: {
+  orders: Order[];
+  columns: Columns;
+  isPhone: boolean;
+}) {
+  if (!isPhone) return <Table data={orders} columns={columns.rows} idKey="id" />;
   return (
     <List hasDividers edge="flush">
       {orders.map(order => (
@@ -323,6 +352,7 @@ function OrdersPage({
   const isOnPage = useRef(true);
   const announce = useAnnounce();
   const isPhone = useMediaQuery('(max-width: 639px)');
+  const columns = useMediaQuery('(min-width: 1025px)') ? WIDE_COLUMNS : COLUMNS;
   const {config, applyFilters} = usePowerSearchConfig(SEARCH_FIELDS);
   const searchConfig = useMemo(() => searchConfigFrom(config), [config]);
 
@@ -427,7 +457,7 @@ function OrdersPage({
           />
         )}
 
-        {state === 'loading' && <LoadingRows isPhone={isPhone} />}
+        {state === 'loading' && <LoadingRows columns={columns} isPhone={isPhone} />}
 
         {state === 'empty' && (
           <EmptyState
@@ -456,7 +486,7 @@ function OrdersPage({
 
         {state === 'normal' && (
           <>
-            <OrderRows orders={shown} isPhone={isPhone} />
+            <OrderRows orders={shown} columns={columns} isPhone={isPhone} />
             {matches.length > PAGE_SIZE && (
               <HStack hAlign="center">
                 <Pagination

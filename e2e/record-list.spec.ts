@@ -87,7 +87,7 @@ test('a new page starts at the top of the list', async ({page}) => {
   await expect(page.getByRole('heading', {name: 'Orders'})).toBeInViewport();
 });
 
-for (const width of [1280, 640]) {
+for (const width of [1280, 1025, 640]) {
   test(`at ${width}px the table shows and the page does not scroll sideways`, async ({page}) => {
     await page.setViewportSize({width, height: 700});
     await page.goto('/preview/record-list');
