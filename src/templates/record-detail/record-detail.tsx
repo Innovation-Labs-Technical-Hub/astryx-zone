@@ -347,6 +347,7 @@ function OrderPage({
       {state === 'empty' && (
         <EmptyState
           ref={notFoundRef}
+          role="main"
           tabIndex={-1}
           headingLevel={1}
           title="Order not found"
