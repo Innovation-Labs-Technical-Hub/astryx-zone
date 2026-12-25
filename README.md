@@ -34,6 +34,7 @@ deleted order.
 In Settings, the Profile tab saves with "Save" and the switches on the Notifications tab save at
 once. To see a save fail, type `fail` in the Name field: while it is there, every save fails, the
 switches included. A failed change stays on screen, marked "Not saved", with "Try again".
+With no profile field changed, "Save" sends nothing.
 An empty name is refused, and so is an email address that is not one `@` with text on both sides
 and no spaces inside. Nothing is stored: reloading the page, or choosing another state and then
 Normal, brings back the sample.
@@ -78,9 +79,9 @@ the line under `LOAD ON OPEN`.
 
 Settings opens on invented settings in the same way: only "Try again" after a failed load calls
 `loadSampleSettings` (or the `loadSettings` prop). "Save", the switches and the "Try again" of a
-failed save call `saveSampleSettings` (or `saveSettings`). To use your own, put your calls in the
-two functions, which also removes the demo rule about `fail`, list your time zones in `ZONES` and
-uncomment the line under `LOAD ON OPEN`.
+failed save call `saveSampleSettings` (or `saveSettings`) when there is something to change. To use
+your own, put your calls in the two functions, which also removes the demo rule about `fail`, list
+your time zones in `ZONES` and uncomment the line under `LOAD ON OPEN`.
 
 ## Check a change
 

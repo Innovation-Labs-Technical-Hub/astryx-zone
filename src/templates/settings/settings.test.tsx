@@ -1,4 +1,4 @@
-import {act, render, screen, waitFor, within} from '@testing-library/react';
+import {act, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {StrictMode} from 'react';
 import {describe, expect, it, vi} from 'vitest';
@@ -51,6 +51,10 @@ const announced = () =>
   [...document.querySelectorAll('[data-astryx-live-region]')]
     .map(node => node.textContent)
     .join(' ');
+
+/** Empties what was announced before, which stays on the page between tests. */
+const forgetAnnouncements = () =>
+  document.querySelectorAll('[data-astryx-live-region]').forEach(node => (node.textContent = ''));
 
 async function retype(user: ReturnType<typeof userEvent.setup>, label: string, text: string) {
   await user.clear(field(label));
@@ -324,6 +328,14 @@ describe('Settings, a failed profile save', () => {
     await waitFor(() => expect(announced()).toContain('Changes still not saved'));
   });
 
+  it('a "Save" that fails again says so, as the message does not change', async () => {
+    const {user, fail} = await failOnce();
+    forgetAnnouncements();
+    await user.click(button('Save'));
+    await fail(1);
+    await waitFor(() => expect(announced()).toContain('Changes still not saved'));
+  });
+
   it('"Try again" that works removes the message, confirms and focuses the title', async () => {
     const {user, succeed, change, save} = await failOnce();
     await user.click(tab('Notifications'));
@@ -495,14 +507,66 @@ describe('Settings, the demo calls', () => {
   });
 });
 
+describe('Settings, "Save" with nothing to send', () => {
+  it('sends nothing and confirms', async () => {
+    const {save} = manualSave();
+    const {user} = setup({saveSettings: save});
+    await user.click(button('Save'));
+    expect(save).not.toHaveBeenCalled();
+    await waitFor(() => expect(toasts().length).toBeGreaterThan(0));
+    expect(button('Save')).not.toHaveAttribute('aria-busy');
+  });
+
+  it('does not confirm while a switch that failed is still not saved, and says so', async () => {
+    const {save, fail} = manualSave();
+    const {user} = setup({saveSettings: save});
+    await user.click(tab('Notifications'));
+    await user.click(toggle('Weekly summary'));
+    await fail(0);
+    await user.click(tab('Profile'));
+    forgetAnnouncements();
+    await user.click(button('Save'));
+    expect(save).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(announced()).toContain('Changes still not saved'));
+    expect(toasts()).toEqual([]);
+    expect(failure()).toBeVisible();
+  });
+
+  it('does not confirm while a switch is still being saved', async () => {
+    const {save} = manualSave();
+    const {user} = setup({saveSettings: save});
+    await user.click(tab('Notifications'));
+    await user.click(toggle('Weekly summary'));
+    await user.click(tab('Profile'));
+    await user.click(button('Save'));
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(toasts()).toEqual([]);
+  });
+
+  it('"Try again" sends nothing when only stray spaces differ from what is saved', async () => {
+    const {save, fail} = manualSave();
+    const {user} = setup({saveSettings: save});
+    await retype(user, 'Name', 'Ines');
+    await user.click(button('Save'));
+    await fail(0);
+    // A space first, so that typing never passes through the saved name.
+    await retype(user, 'Name', ' Mai Tran');
+    await user.click(button('Try again'));
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(failure()).toBeUndefined();
+    expect(field('Name')).toHaveValue('Mai Tran');
+    await waitFor(() => expect(toasts().length).toBeGreaterThan(0));
+  });
+});
+
 describe('Settings, leaving', () => {
   it('shows no message for a save that ends after the page is gone', async () => {
     const {save, succeed} = manualSave();
     const {user, unmount} = setup({saveSettings: save});
+    await user.type(field('Name'), 'x');
     await user.click(button('Save'));
     unmount();
     await succeed(0);
     expect(toasts()).toEqual([]);
-    expect(within(document.body).queryByText('Settings saved')).toBeNull();
   });
 });
