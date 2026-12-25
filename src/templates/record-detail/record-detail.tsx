@@ -13,8 +13,8 @@
  *
  * The order is invented sample data, and the page opens on it: only "Try
  * again" calls loadSampleOrder (or the loadOrder prop). To use your own, put
- * your calls in loadSampleOrder and deleteSampleOrder, and uncomment the line
- * under LOAD ON OPEN.
+ * your calls in loadSampleOrder and deleteSampleOrder, set ORDER_ID from the
+ * address of your page, and uncomment the line under LOAD ON OPEN.
  *
  * MIT License
  *
