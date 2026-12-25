@@ -5,17 +5,16 @@
  * Use it as the whole page. It expects no other global styles: a new Vite
  * project imports the styles of its demo page (index.css) in main.tsx, so
  * remove that import. If it stays, the page still works, but in light and in
- * dark mode: the title "Orders" is larger and in another font, it and most text
- * in the table and messages are centred, letter spacing changes slightly and a
- * thin line runs down each side. In a window wider than 1024px all text is also
- * larger, and order numbers and the largest total wrap. Wider than 1126px,
- * strips show outside the lines, white in light mode and near black in dark. In
- * dark mode the headings "No orders yet" and "No orders match your search" are
- * nearly invisible.
+ * dark mode: the title "Orders" and the headings of the empty and no-match
+ * messages are larger and in another font, they and most other text in the
+ * table and messages are centred, letter spacing changes slightly and a thin
+ * line runs down each side. In a window wider than 1024px all text is also
+ * larger. Wider than 1126px, strips show outside the lines, white in light
+ * mode and near black in dark.
  *
- * The orders are invented sample data. To use your own, put your call in
- * loadSampleOrders, which "Try again" runs, and load with it when the page
- * opens instead of starting from the sample.
+ * The orders are invented sample data, and the page opens on them: only "Try
+ * again" calls loadSampleOrders (or the loadOrders prop). To use your own, put
+ * your call in loadSampleOrders and uncomment the line under LOAD ON OPEN.
  *
  * MIT License
  *
