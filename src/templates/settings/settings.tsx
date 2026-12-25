@@ -17,7 +17,9 @@
  * - saveSampleSettings: send the change, and throw when it was not saved. This
  *   also removes the demo rule, under which every save fails while the Name
  *   field says "fail".
- * - ZONES: the time zones to choose from. SWITCHES: the notifications.
+ * - ZONES: the time zones to choose from.
+ * - SWITCHES: the notifications. Their names are also fields of Settings and
+ *   of SAMPLE_SETTINGS.
  * - LOAD ON OPEN: uncomment the line under it, further down.
  *
  * MIT License
