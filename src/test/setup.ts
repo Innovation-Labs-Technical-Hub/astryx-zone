@@ -11,6 +11,15 @@ class Observer {
 vi.stubGlobal('ResizeObserver', Observer);
 vi.stubGlobal('IntersectionObserver', Observer);
 
+// jsdom does not open or close a dialog. What it looks like, what it keeps out
+// of reach and what the browser closes by itself are tested in the browser.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+};
+
 export let narrowScreen = false;
 export function setNarrowScreen(value: boolean) {
   narrowScreen = value;

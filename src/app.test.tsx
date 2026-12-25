@@ -191,6 +191,40 @@ describe('Record list template page', () => {
   });
 });
 
+describe('Record detail in the gallery', () => {
+  it('has a row with a picture for each of its four states, after Record list', () => {
+    at('/');
+    const row = screen.getByRole('region', {name: 'Record detail'});
+    expect(within(row).getByText('One order in full, with an action that asks first')).toBeVisible();
+    expect(within(row).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(
+      ['normal', 'loading', 'empty', 'error'].map(s => `/templates/record-detail?state=${s}`),
+    );
+    expect(screen.getAllByRole('heading', {level: 2}).map(h => h.textContent).slice(0, 3)).toEqual([
+      'Sign in',
+      'Record list',
+      'Record detail',
+    ]);
+  });
+
+  it('offers the four states, names none as left out, and copies the file that runs', async () => {
+    const source = readFileSync('src/templates/record-detail/record-detail.tsx', 'utf8');
+    const user = at('/templates/record-detail?state=error');
+    expect(screen.getAllByRole('radio').map(radio => radio.textContent)).toEqual([
+      'Normal',
+      'Loading',
+      'Empty',
+      'Error',
+    ]);
+    expect(screen.getByRole('radio', {name: 'Error'})).toBeChecked();
+    expect(frame()).toHaveAttribute('src', '/preview/record-detail?state=error');
+    expect(screen.queryByText(/state, because/)).toBeNull();
+    await user.click(screen.getByRole('tab', {name: 'Source'}));
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    await user.click(screen.getByRole('button', {name: /copy/i}));
+    expect(write).toHaveBeenCalledWith(source);
+  });
+});
+
 describe('wrong addresses', () => {
   const MESSAGE = 'Sign in has no state called “error”. Showing Normal.';
 

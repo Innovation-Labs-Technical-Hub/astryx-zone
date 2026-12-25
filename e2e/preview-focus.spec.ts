@@ -20,12 +20,19 @@ test.use({viewport: {width: 390, height: 500}});
 
 test('the gallery pictures take no focus and do not scroll the page', async ({page}) => {
   await page.goto('/');
-  await expectPageLeftAlone(page, 9);
+  await expectPageLeftAlone(page, 13);
 });
 
 for (const state of ['normal', 'loading', 'empty', 'no-match', 'error']) {
   test(`the Record list ${state} preview takes no focus and does not scroll`, async ({page}) => {
     await page.goto(`/templates/record-list?state=${state}`);
+    await expectPageLeftAlone(page, 1);
+  });
+}
+
+for (const state of ['normal', 'loading', 'empty', 'error']) {
+  test(`the Record detail ${state} preview takes no focus and does not scroll`, async ({page}) => {
+    await page.goto(`/templates/record-detail?state=${state}`);
     await expectPageLeftAlone(page, 1);
   });
 }
