@@ -13,6 +13,7 @@ Nothing is released yet.
 | Sign in | normal, submitting, and two error states: empty password and refused |
 | Record list | normal, loading, empty, no match and error |
 | Record detail | normal, loading, empty and error |
+| Settings | normal, loading and error; no empty state, because an account always has settings |
 
 ## Run the gallery
 
@@ -30,6 +31,11 @@ In Record list, "Try again" always succeeds, and the search filters after Enter 
 suggestion.
 In Record detail, "Try again" and the deletion always succeed; choose Normal again to bring back a
 deleted order.
+In Settings, the Profile tab saves with "Save" and the switches on the Notifications tab save at
+once. To see a save fail, type `fail` in the Name field: while it is there, every save fails, the
+switches included. A failed change stays on screen, marked "Not saved", with "Try again".
+An empty name is refused, and so is an email address that is not one `@` with text on both sides
+and no spaces. Nothing is stored, so choosing a state again or reloading brings back the sample.
 
 ## Use a template
 
@@ -64,6 +70,12 @@ Record detail opens on an invented order in the same way: only "Try again" calls
 (or the `loadOrder` prop), and the confirmation calls `deleteSampleOrder` (or `deleteOrder`). To
 show your own, put your calls in the two functions, set `ORDER_ID` from your address and uncomment
 the line under `LOAD ON OPEN`.
+
+Settings opens on invented settings in the same way: only "Try again" after a failed load calls
+`loadSampleSettings` (or the `loadSettings` prop). "Save", the switches and the "Try again" of a
+failed save call `saveSampleSettings` (or `saveSettings`). To use your own, put your calls in the
+two functions, which also removes the demo rule about `fail`, list your time zones in `ZONES` and
+uncomment the line under `LOAD ON OPEN`.
 
 ## Check a change
 
