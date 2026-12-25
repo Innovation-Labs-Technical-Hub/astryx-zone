@@ -45,12 +45,12 @@ font with space below it, most text is centred, letter spacing changes slightly 
 down each side. In a window wider than 1024 px all text is also larger. In a window wider than
 1126 px, strips show outside the lines: white in light mode, near black in dark mode.
 
-Record list differs in the same ways if the line stays, with two more: in a window wider than
-1024 px order numbers and the largest total wrap, and in dark mode the headings of the empty and
-no-match messages are nearly invisible.
+Record list differs in the same ways if the line stays, and the headings of its empty and no-match
+messages change like its title.
 
-Record list shows invented orders. To show your own, put your call in `loadSampleOrders`, which
-"Try again" runs, and load with it when the page opens instead of starting from the sample.
+Record list opens on invented orders: only "Try again" calls `loadSampleOrders` (or the
+`loadOrders` prop). To show your own, put your call in `loadSampleOrders` and uncomment the line
+under `LOAD ON OPEN` in the file.
 
 ## Check a change
 
