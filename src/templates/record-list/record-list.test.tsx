@@ -263,6 +263,21 @@ describe('Record list, search', () => {
     expect(rowIds()).toEqual(['HS-1043']);
   });
 
+  it('offers for text only the conditions that are right on number and name together', async () => {
+    const {user} = setup();
+    await user.type(search(), 'Text');
+    const offered = (await screen.findAllByRole('option'))
+      .map(option => option.textContent)
+      .filter(label => label !== '"Text"');
+    expect(offered).toEqual(['Text', 'Text contains', 'Text does not contain']);
+
+    await user.clear(search());
+    await user.type(search(), 'Text does not contain Mai Tran');
+    await user.click(screen.getByRole('option', {name: 'Text does not contain "Mai Tran"'}));
+    expect(count('23 results')).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).queryByText('Mai Tran')).toBeNull();
+  });
+
   it('offers the status for a typed value and applies all conditions together', async () => {
     const {user} = setup();
     await user.type(search(), 'paid');

@@ -164,20 +164,29 @@ const SEARCH_FIELDS = [
   },
 ] as const;
 
-/** Lets a typed "paid" offer "Status is Paid" without the word "Status". */
-function withStatusByValue(config: PowerSearchConfig): PowerSearchConfig {
+// Only these give right answers on the number and the name held together.
+const TEXT_OPERATORS = ['contains', 'not_contains'];
+
+/**
+ * Limits what can be asked of `text`, and lets a typed "paid" offer
+ * "Status is Paid" without the word "Status".
+ */
+function searchConfigFrom(config: PowerSearchConfig): PowerSearchConfig {
   return {
     ...config,
     contentSearchFieldKey: 'text',
     fields: config.fields.map(field =>
-      field.key === 'status'
+      field.key === 'text'
         ? {
+            ...field,
+            operators: field.operators.filter(operator => TEXT_OPERATORS.includes(operator.key)),
+          }
+        : {
             ...field,
             operators: field.operators.map(operator =>
               operator.key === 'is' ? {...operator, isValueOnlyMatchAllowed: true} : operator,
             ),
-          }
-        : field,
+          },
     ),
   };
 }
@@ -315,7 +324,7 @@ function OrdersPage({
   const announce = useAnnounce();
   const isPhone = useMediaQuery('(max-width: 639px)');
   const {config, applyFilters} = usePowerSearchConfig(SEARCH_FIELDS);
-  const searchConfig = useMemo(() => withStatusByValue(config), [config]);
+  const searchConfig = useMemo(() => searchConfigFrom(config), [config]);
 
   const searchable = useMemo(
     () => orders.map(order => ({...order, text: `${order.id} ${order.customer ?? ''}`})),
