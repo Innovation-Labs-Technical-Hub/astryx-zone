@@ -554,6 +554,7 @@ describe('Settings, "Save" with nothing to send', () => {
     await user.click(button('Try again'));
     expect(save).toHaveBeenCalledTimes(1);
     expect(failure()).toBeUndefined();
+    await waitFor(() => expect(screen.getByRole('heading', {level: 1})).toHaveFocus());
     expect(field('Name')).toHaveValue('Mai Tran');
     await waitFor(() => expect(toasts().length).toBeGreaterThan(0));
   });
