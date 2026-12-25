@@ -151,6 +151,17 @@ test('a failed save takes away the "saved" message before it', async ({page}) =>
   await expect(toast(page)).toHaveCount(0, {timeout: 1000});
 });
 
+test('a refused profile takes away the "saved" message before it', async ({page}) => {
+  await page.goto('/preview/settings');
+  await page.getByRole('button', {name: 'Save'}).click();
+  await expect(toast(page)).toBeVisible();
+  await page.getByRole('textbox', {name: 'Name'}).fill('');
+  await page.getByRole('button', {name: 'Save'}).click();
+  await expect(page.getByText('Enter your name.').filter({visible: true}).first()).toBeVisible();
+  // Sooner than the message would leave by itself.
+  await expect(toast(page)).toHaveCount(0, {timeout: 1000});
+});
+
 test('a wrong email address is refused at the field, by the template and not the browser', async ({
   page,
 }) => {

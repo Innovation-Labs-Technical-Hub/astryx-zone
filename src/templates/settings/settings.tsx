@@ -14,8 +14,9 @@
  * after a failed load calls loadSampleSettings (or the loadSettings prop).
  * To use your own:
  * - loadSampleSettings: return the settings of the signed-in account.
- * - saveSampleSettings: send the change, and throw when it was not saved. This
- *   also removes the demo rule, under which every save fails while the Name
+ * - saveSampleSettings: send the change, and throw when it was not saved. It
+ *   is not called when there is nothing to change. Replacing it also removes
+ *   the demo rule, under which every save fails while the Name
  *   field says "fail".
  * - ZONES: the time zones to choose from.
  * - SWITCHES: the notifications. Their names are also fields of Settings and
@@ -89,7 +90,8 @@ export interface SettingsProps {
    */
   loadSettings?: () => Promise<Settings>;
   /**
-   * Called with what is to change, and with everything as the page shows it.
+   * Called with what is to change, never with nothing, and with everything as
+   * the page shows it.
    * Reject when it was not saved.
    */
   saveSettings?: (change: Partial<Settings>, onScreen: Settings) => Promise<void>;
@@ -157,8 +159,6 @@ function SettingsForm({
   const [draft, setDraft] = useState(SAMPLE_SETTINGS);
   const [saved, setSaved] = useState(SAMPLE_SETTINGS);
   const [saving, setSaving] = useState<(keyof Settings)[]>([]);
-  // "Save" is busy also when it has nothing to send.
-  const [isSubmitting, setSubmitting] = useState(false);
   const [attempted, setAttempted] = useState<(keyof Settings)[]>([]);
   const [errors, setErrors] = useState<{name?: string; email?: string}>({});
   const [rejections, setRejections] = useState(0);
@@ -182,7 +182,7 @@ function SettingsForm({
     .filter(Boolean)
     .join(' and ');
   const isRetrying = failed.some(key => saving.includes(key));
-  const isProfileBusy = isSubmitting || saving.some(isProfileKey);
+  const isProfileBusy = saving.some(isProfileKey);
   const isProfileChanged = PROFILE_KEYS.some(key => draft[key] !== saved[key]);
 
   useEffect(() => {
@@ -245,6 +245,22 @@ function SettingsForm({
     if (value === saved[key]) setAttempted(now => now.filter(other => other !== key));
   }
 
+  function showSaved() {
+    dismissSaved.current = showToast({body: 'Settings saved', uniqueID: 'settings-saved'});
+  }
+
+  /** Answers a "Save" or "Try again" that found nothing to send. */
+  function answerUnchanged(onScreen: Settings) {
+    if (attempted.some(key => onScreen[key] !== saved[key])) {
+      // A switch that failed earlier is still not saved.
+      dismissSaved.current?.();
+      announce('Changes still not saved', 'assertive');
+    } else if (!saving.length) {
+      // With a save still running, its own result will speak.
+      showSaved();
+    }
+  }
+
   /** Resolves with whether the change was saved. */
   async function save(change: Partial<Settings>, onScreen: Settings) {
     const keys = Object.keys(change) as (keyof Settings)[];
@@ -261,7 +277,7 @@ function SettingsForm({
     if (isSaved) {
       setSaved(now => ({...now, ...change}));
       setAttempted(now => now.filter(key => !keys.includes(key)));
-      dismissSaved.current = showToast({body: 'Settings saved', uniqueID: 'settings-saved'});
+      showSaved();
     } else {
       setAttempted(now => [...new Set([...now, ...keys])]);
       // An earlier "saved" message would seem to speak of this change.
@@ -281,6 +297,7 @@ function SettingsForm({
     };
     setErrors(found);
     if (found.name || found.email) {
+      dismissSaved.current?.();
       setTab('profile');
       setRejections(count => count + 1);
       return null;
@@ -295,10 +312,13 @@ function SettingsForm({
     if (isProfileBusy) return;
     const checked = checkProfile();
     if (!checked) return;
-    setSubmitting(true);
     const changed = PROFILE_KEYS.filter(key => checked[key] !== saved[key]);
-    await save(pick(checked, changed), checked);
-    setSubmitting(false);
+    if (!changed.length) return answerUnchanged(checked);
+    const isSaved = await save(pick(checked, changed), checked);
+    // The message of an earlier failure stays as it was, so nothing reads it again.
+    if (!isSaved && hasProfileFailed && isOnPage.current) {
+      announce('Changes still not saved', 'assertive');
+    }
   }
 
   function toggle(key: (typeof SWITCHES)[number]['key'], value: boolean) {
@@ -316,7 +336,10 @@ function SettingsForm({
       onScreen = checked;
       keys = [...keys, ...PROFILE_KEYS.filter(key => checked[key] !== saved[key])];
     }
-    if (await save(pick(onScreen, keys), onScreen)) setRetried(count => count + 1);
+    if (!keys.length) {
+      answerUnchanged(onScreen);
+      setRetried(count => count + 1);
+    } else if (await save(pick(onScreen, keys), onScreen)) setRetried(count => count + 1);
     else if (isOnPage.current) announce('Changes still not saved', 'assertive');
   }
 
