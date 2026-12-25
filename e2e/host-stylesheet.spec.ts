@@ -48,12 +48,19 @@ for (const styles of ['without', 'under']) {
       await page.evaluate(() => document.fonts.ready);
       // The largest total and an ordinary order number.
       for (const text of ['$1,284,500.00', width < 640 ? 'HS-1064, 23 Dec 2026' : 'HS-1064']) {
-        const lines = await page.getByText(text, {exact: true}).evaluate(element => {
+        const {lines, inCell} = await page.getByText(text, {exact: true}).evaluate(element => {
           const range = document.createRange();
           range.selectNodeContents(element);
-          return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+          const lines = new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+          // A cell hides what overflows it, so one line can still be cut off.
+          // Narrow layouts have no table, so no cell to leave.
+          const cell = element.closest('td')?.getBoundingClientRect();
+          const text = range.getBoundingClientRect();
+          const inCell = !cell || (text.left >= cell.left - 0.5 && text.right <= cell.right + 0.5);
+          return {lines, inCell};
         });
         expect(lines, text).toBe(1);
+        expect(inCell, `${text} inside its cell`).toBe(true);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     });
