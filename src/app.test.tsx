@@ -225,6 +225,47 @@ describe('Record detail in the gallery', () => {
   });
 });
 
+describe('Settings in the gallery', () => {
+  const TRY =
+    'To see a save fail, type “fail” in the Name field: while it is there, every save fails, the switches included.';
+
+  it('has a row with its name, purpose and a picture for each of its three states', () => {
+    at('/');
+    const row = screen.getByRole('region', {name: 'Settings'});
+    expect(within(row).getByRole('heading', {level: 2, name: 'Settings'})).toBeVisible();
+    expect(within(row).getByText('Edit account settings and save them')).toBeVisible();
+    expect(within(row).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(
+      ['normal', 'loading', 'error'].map(s => `/templates/settings?state=${s}`),
+    );
+    expect([...row.querySelectorAll('iframe')].map(p => p.getAttribute('src'))).toEqual(
+      ['normal', 'loading', 'error'].map(s => `/preview/settings?state=${s}`),
+    );
+  });
+
+  it('says there is no empty state, how to try a failed save, and copies the file that runs', async () => {
+    const source = readFileSync('src/templates/settings/settings.tsx', 'utf8');
+    const user = at('/templates/settings?state=error');
+    expect(screen.getByText('No empty state, because an account always has settings.')).toBeVisible();
+    expect(screen.getByText(TRY)).toBeVisible();
+    expect(screen.getAllByRole('radio').map(radio => radio.textContent)).toEqual([
+      'Normal',
+      'Loading',
+      'Error',
+    ]);
+    expect(screen.getByRole('radio', {name: 'Error'})).toBeChecked();
+    expect(frame()).toHaveAttribute('src', '/preview/settings?state=error');
+    await user.click(screen.getByRole('tab', {name: 'Source'}));
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    await user.click(screen.getByRole('button', {name: /copy/i}));
+    expect(write).toHaveBeenCalledWith(source);
+  });
+
+  it('says nothing about trying a failure on another template', () => {
+    at('/templates/record-detail');
+    expect(screen.queryByText(/To see a save fail/)).toBeNull();
+  });
+});
+
 describe('wrong addresses', () => {
   const MESSAGE = 'Sign in has no state called “error”. Showing Normal.';
 

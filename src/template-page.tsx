@@ -72,6 +72,11 @@ export function TemplatePage({template, initialState, initialView, unknownState}
         <Text type="supporting" color="secondary">
           {template.leftOut}
         </Text>
+        {template.tryIt && (
+          <Text type="supporting" color="secondary">
+            {template.tryIt}
+          </Text>
+        )}
       </VStack>
       {hasNotice && (
         <Banner
