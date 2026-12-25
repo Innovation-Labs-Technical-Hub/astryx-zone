@@ -109,6 +109,15 @@ describe('Record list, normal', () => {
   });
 });
 
+describe('Record list, loading on open', () => {
+  it('opens on the sample orders without calling the loader, as its header says', () => {
+    const {loadOrders} = manualLoad();
+    setup({loadOrders});
+    expect(rowIds()).toEqual(ids(1064, 1055));
+    expect(loadOrders).not.toHaveBeenCalled();
+  });
+});
+
 describe('Record list, loading', () => {
   it('shows the column names and 10 placeholder rows, with search off and no count', () => {
     setup({initialState: 'loading'});
