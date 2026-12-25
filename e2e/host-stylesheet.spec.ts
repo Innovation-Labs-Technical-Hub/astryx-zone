@@ -37,3 +37,25 @@ for (const [state, name] of [
   });
 }
 
+for (const styles of ['without', 'under']) {
+  for (const width of [1280, 1025, 1024, 899, 768, 640, 390, 320]) {
+    test(`at ${width}px amounts and order numbers stay whole ${styles} the demo stylesheet`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({width, height: 700});
+      await page.goto('/preview/record-list');
+      if (styles === 'under') await page.addStyleTag({content: HOST_STYLES});
+      await page.evaluate(() => document.fonts.ready);
+      // The largest total and an ordinary order number.
+      for (const text of ['$1,284,500.00', width < 640 ? 'HS-1064, 23 Dec 2026' : 'HS-1064']) {
+        const lines = await page.getByText(text, {exact: true}).evaluate(element => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+        });
+        expect(lines, text).toBe(1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
+  }
+}
