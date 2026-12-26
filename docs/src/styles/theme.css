@@ -1,0 +1,35 @@
+/* Astryx's font and neutral greys on Starlight's own variables. */
+:root {
+  --sl-font: 'Figtree';
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #f1f1f1;
+  --sl-color-gray-2: #d4d4d4;
+  --sl-color-gray-3: #9e9e9e;
+  --sl-color-gray-4: #525252;
+  --sl-color-gray-5: #383838;
+  --sl-color-gray-6: #262626;
+  --sl-color-black: #1b1b1b;
+  --sl-color-accent-low: #383838;
+  --sl-color-accent: #6b6b6b;
+  --sl-color-accent-high: #f1f1f1;
+}
+
+:root[data-theme='light'] {
+  --sl-color-white: #000000;
+  --sl-color-gray-1: #1b1b1b;
+  --sl-color-gray-2: #383838;
+  --sl-color-gray-3: #474747;
+  --sl-color-gray-4: #8a8a8a;
+  --sl-color-gray-5: #d4d4d4;
+  --sl-color-gray-6: #f1f1f1;
+  --sl-color-gray-7: #f7f7f7;
+  --sl-color-black: #ffffff;
+  --sl-color-accent-low: #e5e5e5;
+  --sl-color-accent: #383838;
+  --sl-color-accent-high: #1b1b1b;
+}
+
+/* A long name in running text wraps on a phone instead of running off it. */
+.sl-markdown-content code:not(pre code) {
+  overflow-wrap: anywhere;
+}

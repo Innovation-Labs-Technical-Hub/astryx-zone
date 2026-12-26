@@ -13,7 +13,11 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "docs:pages": "node docs/scripts/generate.mjs",
+    "docs:dev": "npm run docs:pages && npm --prefix docs run dev",
+    "docs:build": "npm run docs:pages && npm --prefix docs run build",
+    "docs:check": "node --test docs/scripts/*.test.mjs && npm run docs:build && node docs/scripts/check-site.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.34",

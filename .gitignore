@@ -3,3 +3,10 @@ dist/
 *.log
 test-results/
 playwright-report/
+
+# Written by docs/scripts/generate.mjs and by Astro
+docs/.astro/
+docs/.generated/
+docs/public/figtree-licence.txt
+docs/src/assets/pictures/
+docs/src/content/docs/
