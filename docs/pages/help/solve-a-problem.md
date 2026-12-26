@@ -11,8 +11,12 @@ The demo stylesheet of a new Vite project is still imported. Delete `import './i
 
 ## Port {{gallery-port}} is taken
 
-The gallery uses a fixed port, so `{{run:dev}}` stops when port {{gallery-port}} is taken. Stop what
-uses it, or choose another port:
+The gallery uses a fixed port, so `{{run:dev}}` stops when port {{gallery-port}} is taken.
+
+If the gallery is already running, use it, or stop it with `Ctrl+C`. Vite does not start a second
+one from the same folder, also on another port.
+
+If another program uses the port, stop that program, or choose another port:
 
 ```bash
 npm run dev -- --port {{next-port}}
