@@ -39,7 +39,10 @@ On Linux, `npx playwright install --with-deps chromium` also installs the system
 browser needs. Stop `{{run:dev}}` before `{{run:test:browser}}`: it starts its own server, on port 4174, and Vite
 does not start a second one from the same folder.
 
-GitHub runs these checks on every pull request.
+GitHub runs these checks on every pull request and on every push to `main`. A pull request only
+builds this site. When the checks of a push to `main` pass, GitHub publishes the site that run
+built, unless `main` has moved on by then. So when a newer commit fails its checks, the published
+site may stay older than the last commit that passed, until a later commit passes.
 
 ## Work on the site
 
