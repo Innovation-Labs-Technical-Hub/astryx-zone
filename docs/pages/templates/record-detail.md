@@ -22,9 +22,10 @@ See [Connect your own data](/astryx-zone/guides/connect-your-data/).
 In the gallery, choose **Error** or **Empty**. "Try again" and the deletion always succeed there;
 choose Normal again to bring back a deleted order.
 
-In your project, open the page with `initialState="error"`, make your load function resolve with
-`null` for **Empty**, or make your delete function reject and confirm a deletion: the order stays,
-under "Order could not be deleted".
+In your project, open the page with `initialState="error"`. To see **Empty**, make your load
+function resolve with `null` and call it on open (`LOAD ON OPEN`). To see a failed deletion, make
+your delete function reject and confirm a deletion: the order stays, under "Order could not be
+deleted".
 
 ## If the demo stylesheet stays
 
