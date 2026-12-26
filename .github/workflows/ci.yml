@@ -30,3 +30,33 @@ jobs:
       - run: npm run test:browser
       - run: npm run build
       - run: npm run docs:check
+      # A pull request only builds the site. A push to main keeps what was built and checked above.
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: docs/dist
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One deploy at a time. Every waiting run keeps its place; by default a late older run would
+    # push a newer one out of the queue.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v7
+      - id: newest
+        run: node docs/scripts/publish-gate.mjs
+      - id: deployment
+        if: steps.newest.outputs.publish == 'true'
+        uses: actions/deploy-pages@v5
