@@ -11,6 +11,8 @@ Write `src/templates/<id>/<id>.tsx`. It is meant to be the whole page of a new p
 - It imports their stylesheets and sets its own `Theme`.
 - It exports one interface whose name ends in `Props`, with `initialState` and `onStateChange`.
 - It opens on invented data.
+- It has one main landmark (`<main>` or `role="main"`) in every state. The step that takes the
+  pictures waits for it, and the site does not build without it.
 
 ## Meta's notice
 
@@ -39,5 +41,7 @@ Write `docs/pages/templates/<id>.md` with what to replace and how to try each fa
 `{{say-props}}` where the props go, and `{{say-try-it}}` when the entry has a `tryIt`. The build
 fails when a template in the registry has no page. The list of templates, the pictures and the
 source need no edit.
+
+`README.md` also keeps a table of the templates and their states. Add a row there.
 
 Then run [the checks](/astryx-zone/contribute/set-up-and-check/).

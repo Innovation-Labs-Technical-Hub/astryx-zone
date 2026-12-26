@@ -23,13 +23,13 @@ In the gallery, choose **Error**, **Empty** or **No match**; "Try again" always 
 search filters after Enter or a chosen suggestion.
 
 In your project, open the page with `initialState="error"`, or make your function reject and call it
-on open. Return an empty array to see **Empty**, and search for a word that no order has to see
-**No match**.
+on open (`LOAD ON OPEN`). To see **Empty**, make your function return an empty array and call it on
+open in the same way. To see **No match**, search for a word that no order has.
 
 ## If the demo stylesheet stays
 
 This is about the line [`import './index.css'`](/astryx-zone/start/use-a-template/#4-remove-the-demo-stylesheet)
 of a new Vite project. In light and in dark mode the title and the headings of the empty and
-no-match messages are in another font, most text is centred, letter spacing changes slightly and a
-thin line runs down each side. In a window wider than 1024 px all text is also larger. In a window
+no-match messages are larger and in another font, most text is centred, letter spacing changes
+slightly and a thin line runs down each side. In a window wider than 1024 px all text is also larger. In a window
 wider than 1126 px, strips show outside the lines: white in light mode, near black in dark mode.
