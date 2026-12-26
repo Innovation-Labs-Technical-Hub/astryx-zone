@@ -3,16 +3,15 @@
 // is not edited, so this fails when a new template makes the site's check fail.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {cp, mkdtemp, readFile, realpath, rm, symlink, unlink, writeFile} from 'node:fs/promises';
+import {cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
-import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-// What the build writes, or installs: none of it is copied.
-const LEFT_OUT = /[\\/](node_modules|dist|\.astro|\.generated|content[\\/]docs|assets[\\/]pictures)$/;
+// In docs/, what the build writes, or installs: none of it is copied.
+const LEFT_OUT = ['node_modules', 'dist', '.astro', '.generated'];
 
 // Each is a copy of a template that has a loading state.
 const ADDED = [
@@ -58,19 +57,14 @@ function run(cwd, ...args) {
 }
 
 test('a fifth and a sixth template added as the page says pass the site check', async () => {
-  // The real path: the check runs only when it is started by the path it has.
-  const copy = await realpath(await mkdtemp(path.join(tmpdir(), 'site-add-')));
-  const links = [];
+  // Inside docs/, so that the copy finds the installed packages of both folders.
+  await mkdir(path.join(root, 'docs/.generated'), {recursive: true});
+  const copy = await mkdtemp(path.join(root, 'docs/.generated/added-'));
   try {
-    for (const name of ['src', 'docs', 'index.html', 'package.json', 'tsconfig.json', 'vite.config.ts']) {
-      await cp(path.join(root, name), path.join(copy, name), {
-        recursive: true,
-        filter: source => !LEFT_OUT.test(source),
-      });
-    }
-    for (const folder of ['node_modules', 'docs/node_modules']) {
-      await symlink(path.join(root, folder), path.join(copy, folder), 'junction');
-      links.push(path.join(copy, folder));
+    const docs = (await readdir(path.join(root, 'docs'))).filter(name => !LEFT_OUT.includes(name));
+    const wanted = ['src', 'index.html', 'package.json', 'tsconfig.json', 'vite.config.ts'];
+    for (const name of [...wanted, ...docs.map(name => `docs/${name}`)]) {
+      await cp(path.join(root, name), path.join(copy, name), {recursive: true});
     }
     for (const template of ADDED) await addTemplate(copy, template);
 
@@ -81,8 +75,6 @@ test('a fifth and a sixth template added as the page says pass the site check', 
     // 16 pages, the two added and the page for a missing address.
     assert.match(run(copy, 'docs/scripts/check-site.mjs'), /Checked 19 pages, [^\n]* 0 problems\./);
   } finally {
-    // The links go first, so that removing the copy cannot reach the packages.
-    for (const link of links) await unlink(link);
     await rm(copy, {recursive: true, force: true});
   }
 });
