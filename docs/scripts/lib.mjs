@@ -135,6 +135,8 @@ export function indexPage(templates, base) {
     'Every template and its states.',
     [
       'Each template is one file that you copy into your project. Its page shows every state, what to replace and the source. A template with data opens on invented sample data, and calls your function on open only after you uncomment a line in the file.',
+      // A search for a state finds this page, however many templates have it.
+      '<div data-pagefind-weight="10">',
       ['| Template | For | States |', '| --- | --- | --- |']
         .concat(
           templates.map(
@@ -143,6 +145,7 @@ export function indexPage(templates, base) {
           ),
         )
         .join('\n'),
+      '</div>',
       ...templates.flatMap(template => [
         `## ${plain(template.name)}`,
         picture(template, template.states[0]),
