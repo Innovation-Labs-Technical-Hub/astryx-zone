@@ -11,6 +11,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # Kept with the job, so a re-run of deploy alone still asks for the artifact that was uploaded.
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
     steps:
@@ -34,6 +37,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
+          # One name per attempt: deploy refuses a run that holds two artifacts of the same name.
+          name: github-pages-${{ github.run_attempt }}
           path: docs/dist
 
   deploy:
@@ -60,3 +65,5 @@ jobs:
       - id: deployment
         if: steps.newest.outputs.publish == 'true'
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.check.outputs.artifact }}

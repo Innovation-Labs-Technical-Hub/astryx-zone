@@ -113,6 +113,14 @@ describe('the publishing workflow', () => {
     );
   });
 
+  it('asks for the artifact that was uploaded, which each attempt names anew', () => {
+    const { name } = check.steps[upload].with;
+    assert.ok(name.includes('${{ github.run_attempt }}'));
+    assert.equal(check.outputs.artifact, name);
+    const published = deploy.steps.find((step) => step.uses?.startsWith('actions/deploy-pages@'));
+    assert.equal(published.with.artifact_name, '${{ needs.check.outputs.artifact }}');
+  });
+
   it('gives the right to publish to the deploy job only', () => {
     assert.deepEqual(workflow.permissions, { contents: 'read' });
     assert.equal(check.permissions, undefined);
