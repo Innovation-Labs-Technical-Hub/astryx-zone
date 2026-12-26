@@ -36,7 +36,8 @@ npx playwright install chromium
 | `{{run:docs:check}}` | The site's scripts pass their tests, the site builds, and every page of it has working links and pictures, one main landmark, no clipped text at 360 px and a search that finds |
 
 On Linux, `npx playwright install --with-deps chromium` also installs the system libraries the
-browser needs. `{{run:test:browser}}` starts its own server on port 4174.
+browser needs. Stop `{{run:dev}}` before `{{run:test:browser}}`: it starts its own server, on port 4174, and Vite
+does not start a second one from the same folder.
 
 GitHub runs these checks on every pull request.
 
