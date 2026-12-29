@@ -9,6 +9,8 @@ import SignIn from './sign-in/sign-in';
 import signInSource from './sign-in/sign-in.tsx?raw';
 import Dashboard from './dashboard/dashboard';
 import dashboardSource from './dashboard/dashboard.tsx?raw';
+import KanbanBoard from './kanban-board/kanban-board';
+import kanbanBoardSource from './kanban-board/kanban-board.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -112,6 +114,24 @@ export const templates: Template[] = [
     Component: Dashboard as ComponentType<TemplateProps>,
     fileName: 'dashboard.tsx',
     source: dashboardSource,
+  },
+  {
+    id: 'kanban-board',
+    name: 'Kanban board',
+    purpose: 'Move tasks between columns',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'error', label: 'Error'},
+    ],
+    leftOut: '',
+    tryIt:
+      'Drag a card to another column with a mouse, or use the menu on the card.',
+    // The page only ever passes ids listed in `states`.
+    Component: KanbanBoard as ComponentType<TemplateProps>,
+    fileName: 'kanban-board.tsx',
+    source: kanbanBoardSource,
   },
 ];
 
