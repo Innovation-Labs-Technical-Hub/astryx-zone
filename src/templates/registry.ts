@@ -19,6 +19,8 @@ import Checkout from './checkout/checkout';
 import checkoutSource from './checkout/checkout.tsx?raw';
 import ProductGallery from './product-gallery/product-gallery';
 import productGallerySource from './product-gallery/product-gallery.tsx?raw';
+import ProductDetail from './product-detail/product-detail';
+import productDetailSource from './product-detail/product-detail.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -213,6 +215,26 @@ export const templates: Template[] = [
     Component: ProductGallery as ComponentType<TemplateProps>,
     fileName: 'product-gallery.tsx',
     source: productGallerySource,
+  },
+  {
+    id: 'product-detail',
+    name: 'Product detail',
+    purpose: 'One product, with options and an add to cart',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'error', label: 'Error'},
+      {id: 'added', label: 'Added'},
+      {id: 'sold-out', label: 'Sold out'},
+    ],
+    leftOut: '',
+    tryIt:
+      'To see a refused add, set the quantity above 5 and add to the cart.',
+    // The page only ever passes ids listed in `states`.
+    Component: ProductDetail as ComponentType<TemplateProps>,
+    fileName: 'product-detail.tsx',
+    source: productDetailSource,
   },
 ];
 
