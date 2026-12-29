@@ -25,6 +25,8 @@ import LandingPage from './landing-page/landing-page';
 import landingPageSource from './landing-page/landing-page.tsx?raw';
 import AiChat from './ai-chat/ai-chat';
 import aiChatSource from './ai-chat/ai-chat.tsx?raw';
+import Messages from './messages/messages';
+import messagesSource from './messages/messages.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -276,6 +278,25 @@ export const templates: Template[] = [
     Component: AiChat as ComponentType<TemplateProps>,
     fileName: 'ai-chat.tsx',
     source: aiChatSource,
+  },
+  {
+    id: 'messages',
+    name: 'Messages',
+    purpose: 'Conversations between people',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'error', label: 'Error'},
+      {id: 'unsent', label: 'Not sent'},
+    ],
+    leftOut: '',
+    tryIt:
+      'To see a message that is not sent, send one with the word “fail” in it.',
+    // The page only ever passes ids listed in `states`.
+    Component: Messages as ComponentType<TemplateProps>,
+    fileName: 'messages.tsx',
+    source: messagesSource,
   },
 ];
 
