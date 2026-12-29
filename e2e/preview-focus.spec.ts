@@ -5,7 +5,7 @@ import {expect, test, type Page} from '@playwright/test';
 async function expectPageLeftAlone(page: Page, previews: number) {
   await expect(page.locator('iframe')).toHaveCount(previews);
   for (const frame of await page.locator('iframe').all()) {
-    await expect(frame.contentFrame().getByRole('heading')).not.toHaveCount(0);
+    await expect(frame.contentFrame().getByRole('heading')).not.toHaveCount(0, {timeout: 60_000});
   }
   // Time for any focus or scroll that follows the first paint.
   await page.waitForTimeout(1000);
@@ -19,8 +19,13 @@ async function expectPageLeftAlone(page: Page, previews: number) {
 test.use({viewport: {width: 390, height: 500}});
 
 test('the gallery pictures take no focus and do not scroll the page', async ({page}) => {
+  // Every picture is a running page, so this one takes longer with each template.
+  test.setTimeout(180_000);
   await page.goto('/');
-  await expectPageLeftAlone(page, 16);
+  // One picture for every state of every template.
+  const cards = page.getByRole('listitem').filter({has: page.locator('iframe')});
+  await expect(cards).not.toHaveCount(0);
+  await expectPageLeftAlone(page, await cards.count());
 });
 
 for (const state of ['normal', 'loading', 'empty', 'no-match', 'error']) {
