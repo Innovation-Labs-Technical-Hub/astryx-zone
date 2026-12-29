@@ -23,6 +23,7 @@ Nothing is released yet.
 | Product detail | normal, loading, empty, error, added and sold out |
 | Landing page | normal, missing details, sending, error and done; no loading or empty state, because the page shows fixed content |
 | AI chat | normal, empty, replying and error; no loading state, because the conversation is held on the page |
+| Messages | normal, loading, empty, error and not sent |
 
 ## Run the gallery
 
