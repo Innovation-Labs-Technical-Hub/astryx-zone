@@ -23,6 +23,8 @@ import AiChat from './ai-chat/ai-chat';
 import aiChatSource from './ai-chat/ai-chat.tsx?raw';
 import Messages from './messages/messages';
 import messagesSource from './messages/messages.tsx?raw';
+import FileExplorer from './file-explorer/file-explorer';
+import fileExplorerSource from './file-explorer/file-explorer.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -257,6 +259,23 @@ export const templates: Template[] = [
     Component: Messages as ComponentType<TemplateProps>,
     fileName: 'messages.tsx',
     source: messagesSource,
+  },
+  {
+    id: 'file-explorer',
+    name: 'File explorer',
+    purpose: 'Browse folders and see what is in them',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'no-match', label: 'No match'},
+      {id: 'error', label: 'Error'},
+    ],
+    leftOut: '',
+    // The page only ever passes ids listed in `states`.
+    Component: FileExplorer as ComponentType<TemplateProps>,
+    fileName: 'file-explorer.tsx',
+    source: fileExplorerSource,
   },
 ];
 
