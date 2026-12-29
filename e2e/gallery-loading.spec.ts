@@ -19,7 +19,8 @@ test('only the pictures near the window run, and the others keep their space', a
   // A late picture may take a minute, longer than the usual limit of a test.
   test.slow();
   await page.goto('/');
-  await expect(page.locator('iframe').first()).toBeAttached();
+  // The first picture of a cold server can take longer than five seconds.
+  await expect(page.locator('iframe').first()).toBeAttached({timeout: 60_000});
   await page.waitForTimeout(500);
   const before = await lookAtCards(page);
   const window_ = page.viewportSize()!.height;
