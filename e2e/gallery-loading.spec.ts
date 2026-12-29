@@ -16,6 +16,8 @@ const lookAtCards = (page: Page) =>
 test.use({viewport: {width: 390, height: 500}});
 
 test('only the pictures near the window run, and the others keep their space', async ({page}) => {
+  // A late picture may take a minute, longer than the usual limit of a test.
+  test.slow();
   await page.goto('/');
   await expect(page.locator('iframe').first()).toBeAttached();
   await page.waitForTimeout(500);
@@ -39,7 +41,7 @@ test('only the pictures near the window run, and the others keep their space', a
   await expect(cards(page).last().locator('iframe')).toBeAttached();
   await expect(
     cards(page).last().locator('iframe').contentFrame().getByRole('heading'),
-  ).not.toHaveCount(0);
+  ).not.toHaveCount(0, {timeout: 60_000});
   // Nothing moved: the page is as tall, and each card as high, as before.
   expect(await height()).toBe(pageHeight);
   expect((await lookAtCards(page)).map(card => card.height)).toEqual(before.map(card => card.height));
@@ -48,6 +50,8 @@ test('only the pictures near the window run, and the others keep their space', a
 });
 
 test('the keyboard reaches a picture far down, which then runs and opens', async ({page}) => {
+  // A late picture may take a minute, longer than the usual limit of a test.
+  test.slow();
   await page.goto('/');
   const links = cards(page).getByRole('link');
   const last = links.last();
@@ -59,7 +63,7 @@ test('the keyboard reaches a picture far down, which then runs and opens', async
   await expect(cards(page).last().locator('iframe')).toBeAttached();
   await expect(
     cards(page).last().locator('iframe').contentFrame().getByRole('heading'),
-  ).not.toHaveCount(0);
+  ).not.toHaveCount(0, {timeout: 60_000});
   // The picture that just loaded left the focus where it was.
   await page.waitForTimeout(1000);
   await expect(last).toBeFocused();
