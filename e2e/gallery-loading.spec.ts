@@ -28,6 +28,10 @@ test('only the pictures near the window run, and the others keep their space', a
   expect(farDown.length).toBeGreaterThan(0);
   expect(onScreen.every(card => card.runs)).toBe(true);
   expect(farDown.some(card => card.runs)).toBe(false);
+  // Just below the window, within the half window: running before it is seen.
+  const justBelow = before.filter(card => card.top > window_ && card.top < 1.4 * window_);
+  expect(justBelow.length).toBeGreaterThan(0);
+  expect(justBelow.every(card => card.runs)).toBe(true);
 
   const height = () => page.evaluate(() => document.documentElement.scrollHeight);
   const pageHeight = await height();
