@@ -7,6 +7,8 @@ import Settings from './settings/settings';
 import settingsSource from './settings/settings.tsx?raw';
 import SignIn from './sign-in/sign-in';
 import signInSource from './sign-in/sign-in.tsx?raw';
+import Dashboard from './dashboard/dashboard';
+import dashboardSource from './dashboard/dashboard.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -94,6 +96,22 @@ export const templates: Template[] = [
     Component: Settings as ComponentType<TemplateProps>,
     fileName: 'settings.tsx',
     source: settingsSource,
+  },
+  {
+    id: 'dashboard',
+    name: 'Dashboard',
+    purpose: 'Figures at a glance, over a period you pick',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'error', label: 'Error'},
+    ],
+    leftOut: '',
+    // The page only ever passes ids listed in `states`.
+    Component: Dashboard as ComponentType<TemplateProps>,
+    fileName: 'dashboard.tsx',
+    source: dashboardSource,
   },
 ];
 

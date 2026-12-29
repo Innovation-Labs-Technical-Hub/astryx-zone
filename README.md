@@ -14,6 +14,7 @@ Nothing is released yet.
 | Record list | normal, loading, empty, no match and error |
 | Record detail | normal, loading, empty and error |
 | Settings | normal, loading and error; no empty state, because an account always has settings |
+| Dashboard | normal, loading, empty and error |
 
 ## Run the gallery
 
