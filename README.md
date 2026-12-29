@@ -22,6 +22,7 @@ Nothing is released yet.
 | Product gallery | normal, loading, empty, no match and error |
 | Product detail | normal, loading, empty, error, added and sold out |
 | Landing page | normal, missing details, sending, error and done; no loading or empty state, because the page shows fixed content |
+| AI chat | normal, empty, replying and error; no loading state, because the conversation is held on the page |
 
 ## Run the gallery
 
