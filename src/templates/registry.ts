@@ -13,6 +13,8 @@ import KanbanBoard from './kanban-board/kanban-board';
 import kanbanBoardSource from './kanban-board/kanban-board.tsx?raw';
 import SetupWizard from './setup-wizard/setup-wizard';
 import setupWizardSource from './setup-wizard/setup-wizard.tsx?raw';
+import Checkout from './checkout/checkout';
+import checkoutSource from './checkout/checkout.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -153,6 +155,26 @@ export const templates: Template[] = [
     Component: SetupWizard as ComponentType<TemplateProps>,
     fileName: 'setup-wizard.tsx',
     source: setupWizardSource,
+  },
+  {
+    id: 'checkout',
+    name: 'Checkout',
+    purpose: 'Take an address, a delivery choice and a payment',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'missing', label: 'Missing details'},
+      {id: 'placing', label: 'Placing order'},
+      {id: 'error', label: 'Error'},
+      {id: 'done', label: 'Done'},
+    ],
+    leftOut: 'No loading state, because the cart is already on the page when it opens.',
+    tryIt:
+      'To see a declined payment, use a card number of sixteen digits that ends in 0002. No card value is stored or sent.',
+    // The page only ever passes ids listed in `states`.
+    Component: Checkout as ComponentType<TemplateProps>,
+    fileName: 'checkout.tsx',
+    source: checkoutSource,
   },
 ];
 
