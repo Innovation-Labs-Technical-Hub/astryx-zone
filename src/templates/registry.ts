@@ -17,6 +17,8 @@ import SetupWizard from './setup-wizard/setup-wizard';
 import setupWizardSource from './setup-wizard/setup-wizard.tsx?raw';
 import Checkout from './checkout/checkout';
 import checkoutSource from './checkout/checkout.tsx?raw';
+import ProductGallery from './product-gallery/product-gallery';
+import productGallerySource from './product-gallery/product-gallery.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -194,6 +196,23 @@ export const templates: Template[] = [
     Component: Checkout as ComponentType<TemplateProps>,
     fileName: 'checkout.tsx',
     source: checkoutSource,
+  },
+  {
+    id: 'product-gallery',
+    name: 'Product gallery',
+    purpose: 'Browse, search and sort what is for sale',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'no-match', label: 'No match'},
+      {id: 'error', label: 'Error'},
+    ],
+    leftOut: '',
+    // The page only ever passes ids listed in `states`.
+    Component: ProductGallery as ComponentType<TemplateProps>,
+    fileName: 'product-gallery.tsx',
+    source: productGallerySource,
   },
 ];
 
