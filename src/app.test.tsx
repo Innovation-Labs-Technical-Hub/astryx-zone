@@ -2,7 +2,7 @@
 import {act, render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {readFileSync} from 'node:fs';
-import {describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {App} from './app';
 import {setNarrowScreen} from './test/setup';
 
@@ -24,7 +24,61 @@ const fromPreview = (data: unknown) =>
     );
   });
 
+/** jsdom has no layout, so each test says which pictures the page comes near. */
+const watched = new Map<Element, IntersectionObserverCallback>();
+class NearObserver {
+  private elements: Element[] = [];
+  constructor(private callback: IntersectionObserverCallback) {}
+  observe(element: Element) {
+    this.elements.push(element);
+    watched.set(element, this.callback);
+  }
+  unobserve() {}
+  disconnect() {
+    for (const element of this.elements) watched.delete(element);
+  }
+}
+const comeNear = (within: Element, isIntersecting = true) =>
+  act(async () => {
+    for (const [element, callback] of [...watched]) {
+      if (!within.contains(element)) continue;
+      callback([{target: element, isIntersecting} as IntersectionObserverEntry], {} as IntersectionObserver);
+    }
+  });
+const pictureAddresses = (within: Element) =>
+  [...within.querySelectorAll('iframe')].map(picture => picture.getAttribute('src'));
+
+beforeEach(() => {
+  watched.clear();
+  vi.stubGlobal('IntersectionObserver', NearObserver);
+});
+
 describe('gallery', () => {
+  it('runs no picture before the page comes near it, then only those it came near', async () => {
+    at('/');
+    const near = screen.getByRole('region', {name: 'Sign in'});
+    const far = screen.getByRole('region', {name: 'Record list'});
+    expect(document.querySelectorAll('iframe')).toHaveLength(0);
+    // The links are there to use all the same.
+    expect(within(far).getAllByRole('link')).toHaveLength(5);
+
+    await comeNear(near, false);
+    expect(pictureAddresses(near)).toEqual([]);
+
+    await comeNear(near);
+    expect(pictureAddresses(near)).toHaveLength(4);
+    expect(pictureAddresses(far)).toEqual([]);
+  });
+
+  it('keeps a running picture when the page moves away from it', async () => {
+    at('/');
+    const row = screen.getByRole('region', {name: 'Sign in'});
+    await comeNear(row);
+    const first = row.querySelector('iframe');
+    await comeNear(row, false);
+    expect(row.querySelector('iframe')).toBe(first);
+  });
+
   it('has a row with name and purpose and one picture per state', () => {
     at('/');
     expect(screen.getByRole('heading', {level: 1, name: 'Templates'})).toBeVisible();
@@ -39,7 +93,7 @@ describe('gallery', () => {
     ]);
   });
 
-  it('has a Record list row with a picture for each of its five states', () => {
+  it('has a Record list row with a picture for each of its five states', async () => {
     at('/');
     const row = screen.getByRole('region', {name: 'Record list'});
     expect(within(row).getByText('For admin and back-office tools')).toBeVisible();
@@ -51,14 +105,16 @@ describe('gallery', () => {
       ['Record list, No match', '/templates/record-list?state=no-match'],
       ['Record list, Error', '/templates/record-list?state=error'],
     ]);
-    expect([...row.querySelectorAll('iframe')].map(p => p.getAttribute('src'))).toEqual(
+    await comeNear(row);
+    expect(pictureAddresses(row)).toEqual(
       ['normal', 'loading', 'empty', 'no-match', 'error'].map(s => `/preview/record-list?state=${s}`),
     );
   });
 
-  it('draws each picture from the running template, out of reach of keyboard and screen reader', () => {
+  it('draws each picture from the running template, out of reach of keyboard and screen reader', async () => {
     at('/');
     const row = screen.getByRole('region', {name: 'Sign in'});
+    await comeNear(row);
     const pictures = [...row.querySelectorAll('iframe')];
     expect(pictures.map(p => p.getAttribute('src'))).toEqual(
       ['normal', 'submitting', 'empty-password', 'refused'].map(s => `/preview/sign-in?state=${s}`),
@@ -229,7 +285,7 @@ describe('Settings in the gallery', () => {
   const TRY =
     'To see a save fail, type “fail” in the Name field: while it is there, every save fails, the switches included.';
 
-  it('has a row with its name, purpose and a picture for each of its three states', () => {
+  it('has a row with its name, purpose and a picture for each of its three states', async () => {
     at('/');
     const row = screen.getByRole('region', {name: 'Settings'});
     expect(within(row).getByRole('heading', {level: 2, name: 'Settings'})).toBeVisible();
@@ -237,7 +293,8 @@ describe('Settings in the gallery', () => {
     expect(within(row).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(
       ['normal', 'loading', 'error'].map(s => `/templates/settings?state=${s}`),
     );
-    expect([...row.querySelectorAll('iframe')].map(p => p.getAttribute('src'))).toEqual(
+    await comeNear(row);
+    expect(pictureAddresses(row)).toEqual(
       ['normal', 'loading', 'error'].map(s => `/preview/settings?state=${s}`),
     );
   });

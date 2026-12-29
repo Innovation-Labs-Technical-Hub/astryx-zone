@@ -17,8 +17,13 @@ page. `src/address.ts` reads and writes these addresses.
 ## The preview frame
 
 A template page shows the template in a frame on its preview address, so the template has a page of
-its own, as in your project. The frame's address does not change when you choose another state. The
-small pictures of the gallery are such frames too, scaled down.
+its own, as in your project. The frame's address does not change when you choose another state.
+
+## Gallery pictures
+
+The small pictures of the gallery are such frames too, scaled down. A picture starts to run only when
+it is within half a window height of the visible part of the page. Until then its place is held
+empty, at the size the picture will have. Once running, it stays running.
 
 ## Messages
 
