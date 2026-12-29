@@ -20,6 +20,7 @@ Nothing is released yet.
 | Setup wizard | normal, missing details, creating, error and done; no empty or loading state, because nothing is loaded |
 | Checkout | normal, empty, missing details, placing order, error and done; no loading state, because the cart is already on the page |
 | Product gallery | normal, loading, empty, no match and error |
+| Product detail | normal, loading, empty, error, added and sold out |
 
 ## Run the gallery
 
