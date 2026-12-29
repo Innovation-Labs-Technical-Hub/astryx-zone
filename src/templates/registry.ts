@@ -19,6 +19,8 @@ import ProductGallery from './product-gallery/product-gallery';
 import productGallerySource from './product-gallery/product-gallery.tsx?raw';
 import ProductDetail from './product-detail/product-detail';
 import productDetailSource from './product-detail/product-detail.tsx?raw';
+import AiChat from './ai-chat/ai-chat';
+import aiChatSource from './ai-chat/ai-chat.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -216,6 +218,24 @@ export const templates: Template[] = [
     Component: ProductDetail as ComponentType<TemplateProps>,
     fileName: 'product-detail.tsx',
     source: productDetailSource,
+  },
+  {
+    id: 'ai-chat',
+    name: 'AI chat',
+    purpose: 'Ask a helper and read its replies',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'replying', label: 'Replying'},
+      {id: 'error', label: 'Error'},
+    ],
+    leftOut: 'No loading state, because the conversation is held on the page; Replying covers the wait.',
+    tryIt:
+      'Replies are made up: no AI service is connected. To see a failed reply, send a message with the word “fail” in it.',
+    // The page only ever passes ids listed in `states`.
+    Component: AiChat as ComponentType<TemplateProps>,
+    fileName: 'ai-chat.tsx',
+    source: aiChatSource,
   },
 ];
 
