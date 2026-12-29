@@ -18,6 +18,7 @@ Nothing is released yet.
 | Kanban board | normal, loading, empty and error |
 | File explorer | normal, loading, empty, no match and error |
 | Setup wizard | normal, missing details, creating, error and done; no empty or loading state, because nothing is loaded |
+| Checkout | normal, empty, missing details, placing order, error and done; no loading state, because the cart is already on the page |
 
 ## Run the gallery
 
