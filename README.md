@@ -17,6 +17,7 @@ Nothing is released yet.
 | Dashboard | normal, loading, empty and error |
 | Kanban board | normal, loading, empty and error |
 | File explorer | normal, loading, empty, no match and error |
+| Setup wizard | normal, missing details, creating, error and done; no empty or loading state, because nothing is loaded |
 
 ## Run the gallery
 

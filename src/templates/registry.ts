@@ -13,6 +13,8 @@ import KanbanBoard from './kanban-board/kanban-board';
 import kanbanBoardSource from './kanban-board/kanban-board.tsx?raw';
 import FileExplorer from './file-explorer/file-explorer';
 import fileExplorerSource from './file-explorer/file-explorer.tsx?raw';
+import SetupWizard from './setup-wizard/setup-wizard';
+import setupWizardSource from './setup-wizard/setup-wizard.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -151,6 +153,25 @@ export const templates: Template[] = [
     Component: FileExplorer as ComponentType<TemplateProps>,
     fileName: 'file-explorer.tsx',
     source: fileExplorerSource,
+  },
+  {
+    id: 'setup-wizard',
+    name: 'Setup wizard',
+    purpose: 'Set something up in four steps',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'missing', label: 'Missing details'},
+      {id: 'creating', label: 'Creating'},
+      {id: 'error', label: 'Error'},
+      {id: 'done', label: 'Done'},
+    ],
+    leftOut: 'No loading or empty state, because nothing is loaded when it opens.',
+    tryIt:
+      'To see a refusal, use “taken” as the workspace URL and create the workspace.',
+    // The page only ever passes ids listed in `states`.
+    Component: SetupWizard as ComponentType<TemplateProps>,
+    fileName: 'setup-wizard.tsx',
+    source: setupWizardSource,
   },
 ];
 
