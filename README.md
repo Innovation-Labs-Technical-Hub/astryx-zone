@@ -16,6 +16,7 @@ Nothing is released yet.
 | Settings | normal, loading and error; no empty state, because an account always has settings |
 | Dashboard | normal, loading, empty and error |
 | Kanban board | normal, loading, empty and error |
+| File explorer | normal, loading, empty, no match and error |
 
 ## Run the gallery
 

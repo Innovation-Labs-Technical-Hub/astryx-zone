@@ -11,6 +11,8 @@ import Dashboard from './dashboard/dashboard';
 import dashboardSource from './dashboard/dashboard.tsx?raw';
 import KanbanBoard from './kanban-board/kanban-board';
 import kanbanBoardSource from './kanban-board/kanban-board.tsx?raw';
+import FileExplorer from './file-explorer/file-explorer';
+import fileExplorerSource from './file-explorer/file-explorer.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -132,6 +134,23 @@ export const templates: Template[] = [
     Component: KanbanBoard as ComponentType<TemplateProps>,
     fileName: 'kanban-board.tsx',
     source: kanbanBoardSource,
+  },
+  {
+    id: 'file-explorer',
+    name: 'File explorer',
+    purpose: 'Browse folders and see what is in them',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'loading', label: 'Loading'},
+      {id: 'empty', label: 'Empty'},
+      {id: 'no-match', label: 'No match'},
+      {id: 'error', label: 'Error'},
+    ],
+    leftOut: '',
+    // The page only ever passes ids listed in `states`.
+    Component: FileExplorer as ComponentType<TemplateProps>,
+    fileName: 'file-explorer.tsx',
+    source: fileExplorerSource,
   },
 ];
 
