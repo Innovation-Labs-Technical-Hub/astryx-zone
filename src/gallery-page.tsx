@@ -8,11 +8,29 @@ import {templates, type Template} from './templates/registry';
 // The width each picture is drawn at before it is scaled down.
 const PICTURE_WIDTH = 400;
 const PICTURE_RATIO = 4 / 5;
+// A picture starts to run when it is this close to the visible part of the page:
+// half the height of the window above or below it.
+const NEAR = '50% 0px';
 
 /** The running template, scaled down and shut off from pointer, keyboard and screen reader. */
 function Picture({template, state}: {template: Template; state: string}) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
+  // Once running, a picture stays: scrolling back does not start it again.
+  const [isNear, setNear] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      {rootMargin: NEAR},
+    );
+    observer.observe(box.current!);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const element = box.current!;
@@ -25,14 +43,16 @@ function Picture({template, state}: {template: Template; state: string}) {
 
   return (
     <div ref={box} className="picture" inert aria-hidden="true">
-      <iframe
-        src={previewAddress(template.id, state)}
-        title={`${template.name} picture`}
-        tabIndex={-1}
-        width={PICTURE_WIDTH}
-        height={PICTURE_WIDTH / PICTURE_RATIO}
-        style={{transform: `scale(${scale})`}}
-      />
+      {isNear && (
+        <iframe
+          src={previewAddress(template.id, state)}
+          title={`${template.name} picture`}
+          tabIndex={-1}
+          width={PICTURE_WIDTH}
+          height={PICTURE_WIDTH / PICTURE_RATIO}
+          style={{transform: `scale(${scale})`}}
+        />
+      )}
     </div>
   );
 }
