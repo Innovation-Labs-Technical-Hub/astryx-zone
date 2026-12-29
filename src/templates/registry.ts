@@ -21,6 +21,8 @@ import ProductGallery from './product-gallery/product-gallery';
 import productGallerySource from './product-gallery/product-gallery.tsx?raw';
 import ProductDetail from './product-detail/product-detail';
 import productDetailSource from './product-detail/product-detail.tsx?raw';
+import LandingPage from './landing-page/landing-page';
+import landingPageSource from './landing-page/landing-page.tsx?raw';
 
 export interface TemplateProps {
   initialState?: string;
@@ -235,6 +237,25 @@ export const templates: Template[] = [
     Component: ProductDetail as ComponentType<TemplateProps>,
     fileName: 'product-detail.tsx',
     source: productDetailSource,
+  },
+  {
+    id: 'landing-page',
+    name: 'Landing page',
+    purpose: 'Say what you offer and collect addresses',
+    states: [
+      {id: 'normal', label: 'Normal'},
+      {id: 'missing', label: 'Missing details'},
+      {id: 'sending', label: 'Sending'},
+      {id: 'error', label: 'Error'},
+      {id: 'done', label: 'Done'},
+    ],
+    leftOut: 'No loading or empty state, because the page shows fixed content.',
+    tryIt:
+      'To see a refusal, join with an address at example.org.',
+    // The page only ever passes ids listed in `states`.
+    Component: LandingPage as ComponentType<TemplateProps>,
+    fileName: 'landing-page.tsx',
+    source: landingPageSource,
   },
 ];
 

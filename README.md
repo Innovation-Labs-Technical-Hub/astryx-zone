@@ -21,6 +21,7 @@ Nothing is released yet.
 | Checkout | normal, empty, missing details, placing order, error and done; no loading state, because the cart is already on the page |
 | Product gallery | normal, loading, empty, no match and error |
 | Product detail | normal, loading, empty, error, added and sold out |
+| Landing page | normal, missing details, sending, error and done; no loading or empty state, because the page shows fixed content |
 
 ## Run the gallery
 
