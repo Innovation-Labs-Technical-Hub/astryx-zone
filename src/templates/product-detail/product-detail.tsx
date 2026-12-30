@@ -191,6 +191,9 @@ const WHOLE: CSSProperties = {
   whiteSpace: 'normal',
 };
 
+// A description or detail text keeps the line breaks it was loaded with.
+const LINES: CSSProperties = {whiteSpace: 'pre-line'};
+
 function ProductPage({
   initialState = 'normal',
   onStateChange,
@@ -391,7 +394,7 @@ function ProductPage({
                     {product.stock === 0 && <Badge label="Sold out" />}
                   </HStack>
                 </VStack>
-                <Text>{product.description}</Text>
+                <Text style={LINES}>{product.description}</Text>
                 {/* Held while adding, so that the confirmation names what was added. */}
                 {product.colours.length > 0 && (
                   <SegmentedControl
@@ -453,7 +456,7 @@ function ProductPage({
                             {detail.title}
                           </Heading>
                         }>
-                        <Text>{detail.text}</Text>
+                        <Text style={LINES}>{detail.text}</Text>
                       </Collapsible>
                     </VStack>
                   ))}

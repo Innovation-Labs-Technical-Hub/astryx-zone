@@ -8,7 +8,7 @@ export const LONG_ORDER = {
   address:
     'Unit 27, The Old Rope and Sail Works, 1184 North Harbour Embankment Road East, Harbour Town',
   instructions:
-    'Ring the bell at the side gate and wait. Reference HARBOURSIDEDELIVERYBAYNUMBERTWENTYSEVENNORTH.',
+    'Ring the bell at the side gate and wait.\r\n\nReference HARBOURSIDEDELIVERYBAYNUMBERTWENTYSEVENNORTH.',
 };
 
 const CHANGES = {

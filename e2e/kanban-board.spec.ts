@@ -1,10 +1,17 @@
 import {expect, test, type Page} from '@playwright/test';
-import {expectNothingCut, testHostStylesheet, testLayout} from './layout-helpers';
+import {
+  BROKEN_TEXT,
+  expectLinesKept,
+  expectNothingCut,
+  testHostStylesheet,
+  testLayout,
+  useLongValues,
+} from './layout-helpers';
 
 const STATES = ['normal', 'loading', 'empty', 'error'];
 const LONG = {
   'Write the weekly update': 'Write the update for Featherstonehaugh-Cholmondeley and every partner of theirs',
-  'Forty rolls, paper based.': 'Reference HARBOURSIDEDELIVERYBAYNUMBERTWENTYSEVENNORTH.',
+  'Forty rolls, paper based.': 'Reference\\r\\n\\nHARBOURSIDEDELIVERYBAYNUMBERTWENTYSEVENNORTH.',
   'In review': 'Waiting for somebody to review it',
 };
 
@@ -19,6 +26,12 @@ testHostStylesheet('kanban-board', STATES, LONG);
 
 const column = (page: Page, name: string) => page.getByRole('region', {name});
 const task = (page: Page, id: string) => page.locator(`[data-task="${id}"]`);
+
+test('a card note keeps the line breaks it was loaded with', async ({page}) => {
+  await useLongValues(page, 'kanban-board', {'Goals, scope and what done looks like.': BROKEN_TEXT});
+  await page.goto('/preview/kanban-board');
+  await expectLinesKept(task(page, 'T-101').getByText('First line'));
+});
 
 test('a card is dragged to another column with the mouse', async ({page}) => {
   await page.goto('/preview/kanban-board');

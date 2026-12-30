@@ -1,5 +1,11 @@
 import {expect, test} from '@playwright/test';
-import {testHostStylesheet, testLayout, useLongValues} from './layout-helpers';
+import {
+  BROKEN_TEXT,
+  expectLinesKept,
+  testHostStylesheet,
+  testLayout,
+  useLongValues,
+} from './layout-helpers';
 
 const STATES = ['normal', 'loading', 'empty', 'error', 'added', 'sold-out'];
 const LONG = {
@@ -11,6 +17,8 @@ const LONG = {
   'Enamel mug': 'FeatherstonehaughCholmondeleyMarineEngineeringDoubleWallEnamelMug',
   'Delivery and returns': 'Delivery and returns HARBOURSIDEDELIVERYBAYNUMBERTWENTYSEVEN',
   'lead-free enamel': 'HARBOURSIDEDELIVERYBAYNUMBERTWENTYSEVENNORTH enamel',
+  'It holds 350 ml': '\\r\\n\\nIt holds 350 ml',
+  'A chip changes': '\\n\\nA chip changes',
 };
 
 testLayout('product-detail', STATES, LONG, async (page, state) => {
@@ -36,6 +44,19 @@ test('a picture, a colour and a quantity are chosen with the keyboard, then adde
   await page.getByRole('button', {name: 'Add to cart'}).press('Enter');
   await expect(page.getByText('Added 5 × Enamel mug (Moss) to the cart').first()).toBeVisible();
 });
+
+const TEXTS = [
+  ['the description', 'A steel mug under a tough enamel coat. It holds 350 ml, goes from the stove to the table and survives being dropped.'],
+  ['a detail text', 'Steel with a lead-free enamel. A chip changes its looks, not its use.'],
+];
+
+for (const [name, sample] of TEXTS) {
+  test(`${name} keeps the line breaks it was loaded with`, async ({page}) => {
+    await useLongValues(page, 'product-detail', {[sample]: BROKEN_TEXT});
+    await page.goto('/preview/product-detail');
+    await expectLinesKept(page.getByText('First line'));
+  });
+}
 
 test('the choice buttons keep their size', async ({page}) => {
   await page.goto('/preview/product-detail');

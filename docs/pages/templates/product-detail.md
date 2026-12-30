@@ -13,6 +13,9 @@
 | "This is a demo, so nothing was saved" | Take it out once your cart keeps what is added |
 | `LOAD ON OPEN` | Uncomment the line under it |
 
+The description and each detail text keep the line breaks they are loaded with. They are shown as
+plain text: Markdown and HTML are not read.
+
 ### Props
 
 {{props}}
