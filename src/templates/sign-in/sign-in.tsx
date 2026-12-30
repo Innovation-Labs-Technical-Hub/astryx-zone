@@ -10,6 +10,10 @@
  * In a window wider than 1024px all text is also larger. Wider than 1126px,
  * strips show outside the lines, white in light mode and near black in dark.
  *
+ * To connect your own, change these: signInWithSample (or pass the signIn
+ * prop), and FAILURE (shown when the call rejects or throws). The sample call
+ * signs nobody in: it refuses the password "wrong" and accepts any other.
+ *
  * MIT License
  *
  * Copyright (c) 2026 Meta Platforms, Inc.
@@ -61,24 +65,37 @@ export interface SignInProps {
   initialState?: SignInState;
   /** Called when using the form changes its state. */
   onStateChange?: (state: SignInState) => void;
+  /**
+   * Signs in. Resolve with true when the sign-in is accepted and false when it
+   * is refused. Reject when there is no answer.
+   */
+  signIn?: (email: string, password: string) => Promise<boolean>;
 }
 
 const SAMPLE_EMAIL = 'mai.tran@example.com';
+const FAILURE = {title: 'Could not sign in', description: 'Check your connection, then try again.'};
 
 // Demo only: replace with your own call. It refuses the password "wrong" and
 // accepts any other.
-async function signIn(_email: string, password: string) {
+async function signInWithSample(_email: string, password: string) {
   await new Promise(done => setTimeout(done, 1500));
   return password !== 'wrong';
 }
 
-function SignInCard({initialState = 'normal', onStateChange}: SignInProps) {
+function SignInCard({
+  initialState = 'normal',
+  onStateChange,
+  signIn = signInWithSample,
+}: SignInProps) {
   const [state, setState] = useState<SignInState>(initialState);
   const [email, setEmail] = useState(initialState === 'normal' ? '' : SAMPLE_EMAIL);
   const [password, setPassword] = useState(
     initialState === 'submitting' ? 'example-password' : '',
   );
   const [isEmailMissing, setEmailMissing] = useState(false);
+  // The number of the attempt whose failure is shown, or 0.
+  const [failure, setFailure] = useState(0);
+  const attempts = useRef(0);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const isOnPage = useRef(true);
@@ -99,6 +116,7 @@ function SignInCard({initialState = 'normal', onStateChange}: SignInProps) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    setFailure(0);
     // An email field drops surrounding spaces itself.
     const noEmail = email === '';
     setEmailMissing(noEmail);
@@ -108,7 +126,16 @@ function SignInCard({initialState = 'normal', onStateChange}: SignInProps) {
       return;
     }
     changeState('submitting');
-    const isAccepted = await signIn(email, password);
+    const attempt = ++attempts.current;
+    let isAccepted: boolean;
+    try {
+      isAccepted = await signIn(email, password);
+    } catch {
+      if (!isOnPage.current) return;
+      setFailure(attempt);
+      changeState('normal');
+      return;
+    }
     if (!isOnPage.current) return;
     if (isAccepted) {
       changeState('normal');
@@ -153,6 +180,9 @@ function SignInCard({initialState = 'normal', onStateChange}: SignInProps) {
                   description="The email or password is wrong. Check both and try again."
                 />
               )}
+              {/* A new one for each failed attempt, so that it is read again,
+                  also when the call threw at once and the last one never left. */}
+              {failure > 0 && <Banner key={failure} role="alert" status="error" {...FAILURE} />}
               <FormLayout>
                 <TextInput
                   ref={emailRef}
