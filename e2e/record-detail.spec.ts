@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {BROKEN_TEXT, expectLinesKept, useLongValues} from './layout-helpers';
 import {changeTemplate, expectNothingCut, LONG_ORDER} from './record-detail-helpers';
 
 const STATES = [
@@ -119,6 +120,12 @@ test('delete: cancel changes nothing, confirm empties the page', async ({page}) 
   await page.getByRole('radio', {name: 'Normal'}).click();
   await expectState(page, 'normal');
   await expect(frame.getByText('Order HS-1062 deleted')).toHaveCount(0);
+});
+
+test('a field value keeps the line breaks it was loaded with', async ({page}) => {
+  await useLongValues(page, 'record-detail', {'14 Quay Street, Harbour Town': BROKEN_TEXT});
+  await page.goto('/preview/record-detail');
+  await expectLinesKept(page.getByText('First line'));
 });
 
 /** Opens the dialog, confirms, then tries every way out while the deletion runs. */

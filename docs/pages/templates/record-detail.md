@@ -13,6 +13,9 @@ See [Connect your own data](/astryx-zone/guides/connect-your-data/).
 | `STATUS` and `SECTIONS` | Your statuses and fields |
 | "All orders", "See all orders" and each `href="#"` | Your links |
 
+A field value keeps the line breaks it is loaded with. It is shown as plain text: Markdown and HTML
+are not read.
+
 ### Props
 
 {{props}}

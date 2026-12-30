@@ -1,4 +1,4 @@
-import {expect, test, type Page} from '@playwright/test';
+import {expect, test, type Locator, type Page} from '@playwright/test';
 import {expectNothingCut} from './record-detail-helpers';
 
 export {expectNothingCut};
@@ -17,6 +17,17 @@ export async function useLongValues(page: Page, id: string, values: Record<strin
     }
     await route.fulfill({response, body});
   });
+}
+
+// Loaded text with both kinds of line break, an empty line and what looks like
+// Markdown and HTML. It is written as it stands inside a string of a served file.
+export const BROKEN_TEXT = 'First line\\r\\nSecond line\\n\\nAfter an **empty** <b>line</b>';
+
+/** The text shows the lines it was loaded with, and its marks as they are. */
+export async function expectLinesKept(text: Locator) {
+  await expect
+    .poll(() => text.evaluate(el => (el as HTMLElement).innerText.replaceAll('\r', '')))
+    .toBe('First line\nSecond line\n\nAfter an **empty** <b>line</b>');
 }
 
 /** At every width, each state and whatever `use` opens in it cuts no text off. */

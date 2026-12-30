@@ -114,6 +114,9 @@ async function loadSampleTasks() {
 
 const DRAG_TYPE = 'text/x-task';
 
+// A note keeps the line breaks it was loaded with.
+const LINES: CSSProperties = {whiteSpace: 'pre-line'};
+
 function TaskCard({task, onMove}: {task: BoardTask; onMove: (id: string, to: ColumnId) => void}) {
   const priority = PRIORITY[task.priority];
   return (
@@ -143,7 +146,7 @@ function TaskCard({task, onMove}: {task: BoardTask; onMove: (id: string, to: Col
           </HStack>
           <Heading level={3}>{task.title}</Heading>
           {task.note && (
-            <Text type="supporting" color="secondary">
+            <Text type="supporting" color="secondary" style={LINES}>
               {task.note}
             </Text>
           )}

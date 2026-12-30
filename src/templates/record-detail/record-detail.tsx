@@ -154,8 +154,9 @@ const SECTIONS: {title: string; fields: [Field, string][]}[] = [
   },
 ];
 
-// A long name or address wraps instead of running off the page.
-const WRAP = {overflowWrap: 'anywhere'} as const;
+// A long name or address wraps instead of running off the page, and a value
+// keeps the line breaks it was loaded with.
+const WRAP = {overflowWrap: 'anywhere', whiteSpace: 'pre-line'} as const;
 
 function Details({value}: {value: (field: Field) => ReactNode}) {
   return (

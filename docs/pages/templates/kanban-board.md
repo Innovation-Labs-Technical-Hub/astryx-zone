@@ -15,6 +15,9 @@ See [Connect your own data](/astryx-zone/guides/connect-your-data/).
 | "Sprint board" | Your title |
 | `LOAD ON OPEN` | Uncomment the line under it |
 
+A card's note keeps the line breaks it is loaded with. It is shown as plain text: Markdown and HTML
+are not read.
+
 ### Props
 
 {{props}}
