@@ -167,7 +167,7 @@ describe('Record list, failed load', () => {
 
     await waitFor(() => expect(rowIds()).toEqual(ids(1064, 1055)), {timeout: 4000});
     expect(count('24 results')).toBeInTheDocument();
-    expect(onStateChange).toHaveBeenLastCalledWith('normal');
+    await waitFor(() => expect(onStateChange).toHaveBeenLastCalledWith('normal'));
     await waitFor(() => expect(announced()).toContain('24 orders loaded'));
     expect(heading()).toHaveFocus();
   });

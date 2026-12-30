@@ -168,7 +168,7 @@ describe('Record detail, "Try again"', () => {
     expect(onStateChange).toHaveBeenLastCalledWith('loading');
     await waitFor(() => expect(announced()).toContain('Loading order'));
     await waitFor(() => expect(button('Delete')).toBeVisible(), {timeout: 4000});
-    expect(onStateChange).toHaveBeenLastCalledWith('normal');
+    await waitFor(() => expect(onStateChange).toHaveBeenLastCalledWith('normal'));
     await waitFor(() => expect(announced()).toContain('Order loaded'));
     expect(stop()).toBe(false);
   });
@@ -260,7 +260,7 @@ describe('Record detail, delete', () => {
     await waitFor(() => expect(notFound()).toBeVisible(), {timeout: 4000});
     expect(dialog()).toBeNull();
     expect(queryButton('Delete')).toBeNull();
-    expect(onStateChange).toHaveBeenLastCalledWith('empty');
+    await waitFor(() => expect(onStateChange).toHaveBeenLastCalledWith('empty'));
     await waitFor(() => expect(deletedMessages().length).toBeGreaterThan(0));
     expect(notFound()!.closest('[tabindex="-1"]')).toHaveFocus();
     await user.tab();

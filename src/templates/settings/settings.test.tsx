@@ -155,7 +155,7 @@ describe('Settings, load error', () => {
     expect(onStateChange).toHaveBeenLastCalledWith('loading');
     await waitFor(() => expect(announced()).toContain('Loading settings'));
     await waitFor(() => expect(field('Name')).toHaveValue('Mai Tran'), {timeout: 4000});
-    expect(onStateChange).toHaveBeenLastCalledWith('normal');
+    await waitFor(() => expect(onStateChange).toHaveBeenLastCalledWith('normal'));
     await waitFor(() => expect(announced()).toContain('Settings loaded'));
   });
 
