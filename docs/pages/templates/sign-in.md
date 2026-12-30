@@ -2,7 +2,8 @@
 
 | In the file | Put there |
 | --- | --- |
-| `signIn` | Your call. Resolve with `true` when the sign-in is accepted and `false` when it is refused. The file does not catch an error from it, so catch your own. |
+| `signInWithSample`, or the `signIn` prop | Your call. Resolve with `true` when the sign-in is accepted and `false` when it is refused. Reject when there is no answer. |
+| `FAILURE` | What the reader sees when your call rejects or throws: "Could not sign in. Check your connection, then try again." |
 | The line `// Go to your first page here.` and the toast below it | What happens after a sign-in |
 | `"Use your Harbour Supplies account"` | Your product's name |
 | The `href="#"` of "Forgot password?" | Your page for it |
@@ -14,10 +15,13 @@
 
 ## Try a failure
 
-The sample `signIn` refuses the password `wrong` and accepts any other.
+The sample call refuses the password `wrong` and accepts any other.
 
 - **Empty password:** enter an email, leave the password empty and press "Sign in".
 - **Refused:** enter an email and the password `wrong`, then press "Sign in".
+- **A call that fails:** the gallery has no way to show it. In your project, pass a `signIn` that
+  rejects. The button stops loading, "Could not sign in" appears, what was typed stays, and the
+  reader can try again. The page reports the state `normal`.
 
 ## If the demo stylesheet stays
 

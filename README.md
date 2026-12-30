@@ -10,7 +10,7 @@ Nothing is released yet.
 
 | Template | States |
 | --- | --- |
-| Sign in | normal, submitting, and two error states: empty password and refused |
+| Sign in | normal, submitting, and two error states: empty password and refused. When the `signIn` call fails, the form says "Could not sign in" and can be sent again |
 | Record list | normal, loading, empty, no match and error |
 | Record detail | normal, loading, empty and error |
 | Settings | normal, loading and error; no empty state, because an account always has settings |

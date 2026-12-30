@@ -1,8 +1,8 @@
-import {render, screen} from '@testing-library/react';
+import {act, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {StrictMode} from 'react';
 import {describe, expect, it, vi} from 'vitest';
-import SignIn, {type SignInState} from './sign-in';
+import SignIn, {type SignInProps, type SignInState} from './sign-in';
 
 const DONE = 'Signed in. This is a demo, so nothing happens next.';
 const REFUSED = 'The email or password is wrong. Check both and try again.';
@@ -133,6 +133,102 @@ describe('Sign in', () => {
     await user.click(button());
     await user.type(password(), '{Enter}');
     expect(onStateChange.mock.calls.filter(([s]) => s === 'submitting')).toHaveLength(1);
+  });
+
+  describe('when the signIn call fails', () => {
+    const FAILED = 'Check your connection, then try again.';
+    const failure = () => screen.queryByText('Could not sign in')?.closest('[role="alert"]') ?? null;
+
+    const ways = [
+      ['rejects', () => Promise.reject(new Error('offline'))],
+      [
+        'throws at once',
+        (): Promise<boolean> => {
+          throw new Error('offline');
+        },
+      ],
+    ] as const;
+
+    function setupWith(signIn: SignInProps['signIn']) {
+      const onStateChange = vi.fn();
+      const view = render(
+        <StrictMode>
+          <SignIn signIn={signIn} onStateChange={onStateChange} />
+        </StrictMode>,
+      );
+      return {user: userEvent.setup(), onStateChange, ...view};
+    }
+
+    async function submit(user: ReturnType<typeof userEvent.setup>) {
+      await user.type(email(), 'sam@example.com');
+      await user.type(password(), 'secret{Enter}');
+    }
+
+    for (const [way, fail] of ways) {
+      it(`says so, stops loading and keeps what was typed when the call ${way}`, async () => {
+        const {user, onStateChange} = setupWith(fail);
+        await submit(user);
+        expect(failure()).toHaveTextContent(FAILED);
+        expect(button()).not.toHaveAttribute('aria-busy', 'true');
+        expect(email()).not.toHaveAttribute('readonly');
+        expect(password()).not.toHaveAttribute('readonly');
+        expect(email()).toHaveValue('sam@example.com');
+        expect(password()).toHaveValue('secret');
+        expect(password()).toHaveFocus();
+        expect(screen.getAllByRole('main')).toHaveLength(1);
+        expect(onStateChange).toHaveBeenLastCalledWith('normal');
+      });
+
+      it(`announces a second failure again when the call ${way}`, async () => {
+        const {user} = setupWith(fail);
+        await submit(user);
+        const first = failure();
+        await user.click(button());
+        expect(failure()).not.toBeNull();
+        // An alert is read when it appears, so it has to be a new one.
+        expect(failure()).not.toBe(first);
+        expect(button()).toHaveFocus();
+      });
+    }
+
+    it('clears the message on a new attempt, and a retry that succeeds signs in', async () => {
+      let accept = (_isAccepted: boolean) => {};
+      const signIn = vi
+        .fn<NonNullable<SignInProps['signIn']>>()
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockImplementation(() => new Promise(resolve => (accept = resolve)));
+      const {user, onStateChange} = setupWith(signIn);
+      await submit(user);
+      await user.click(button());
+      expect(failure()).toBeNull();
+      expect(button()).toHaveAttribute('aria-busy', 'true');
+
+      await act(async () => accept(true));
+      expect(screen.getAllByText(DONE)[0]).toBeInTheDocument();
+      expect(failure()).toBeNull();
+      expect(signIn).toHaveBeenLastCalledWith('sam@example.com', 'secret');
+      expect(onStateChange).toHaveBeenLastCalledWith('normal');
+    });
+
+    it('clears the message when the next attempt has no password', async () => {
+      const {user} = setupWith(() => Promise.reject(new Error('offline')));
+      await submit(user);
+      await user.clear(password());
+      await user.click(button());
+      expect(password()).toHaveAccessibleDescription('Enter your password.');
+      expect(failure()).toBeNull();
+    });
+
+    it('reports nothing once it is removed from the page', async () => {
+      let reject = (_error: Error) => {};
+      const {user, onStateChange, unmount} = setupWith(
+        () => new Promise((_resolve, no) => (reject = no)),
+      );
+      await submit(user);
+      unmount();
+      await act(async () => reject(new Error('offline')));
+      expect(onStateChange).toHaveBeenLastCalledWith('submitting');
+    });
   });
 
   it('drops a pending answer once it is removed from the page', async () => {

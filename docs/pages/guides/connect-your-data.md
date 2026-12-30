@@ -44,4 +44,5 @@ uses React's `StrictMode`, which makes it run twice in development.
 Record detail also has `ORDER_ID`: set it from the address of your page. Settings lists its time
 zones in `ZONES` and its notifications in `SWITCHES`.
 
-Sign in has no data to load. Replace its `signIn` function; see [Sign in](/astryx-zone/templates/sign-in/).
+Sign in has no data to load. Replace its `signInWithSample` function or pass the `signIn` prop; see
+[Sign in](/astryx-zone/templates/sign-in/).
